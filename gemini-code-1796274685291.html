@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI 세상 탐색하기 — 함쌤의 정보 LAB</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&family=Noto+Sans+KR:wght@400;500;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-paper: #f7f6f2;
+      --surface: #ffffff;
+      --ink: #141414;
+      --ink-sub: #4a4a4a;
+      --ink-muted: #7c7a74;
+      --brand-green: #1e7a56;
+      --brand-green-soft: #e6f4ee;
+      --brand-blue: #2563eb;
+      --brand-blue-soft: #eff6ff;
+      --accent: #c84b31;
+      --line: #141414;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg-paper);
+      color: var(--ink);
+      font-family: 'Noto Sans KR', 'Inter', sans-serif;
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+    a { color: inherit; text-decoration: none; }
+
+    /* 최상단 교사 편집 툴바 */
+    #editToolbar {
+      display: none;
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      background: #141414;
+      color: #ffffff;
+      border-bottom: 2px solid #141414;
+      padding: 10px 20px;
+    }
+    body.edit-mode #editToolbar {
+      display: block;
+    }
+    .toolbar-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .toolbar-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .tb-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 5px 11px;
+      border-radius: 999px;
+    }
+    .tb-btn {
+      background: #242424;
+      color: #ffffff;
+      border: 1px solid #454545;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .tb-btn:hover {
+      background: #363636;
+      border-color: #ffffff;
+    }
+    .tb-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+    .tb-select {
+      background: #242424;
+      color: #ffffff;
+      border: 1px solid #454545;
+      border-radius: 8px;
+      padding: 6px 8px;
+      font-size: 12px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+    }
+    .tb-size-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #242424;
+      border: 1px solid #454545;
+      border-radius: 8px;
+      padding: 3px 6px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .tb-size-box button {
+      background: transparent;
+      color: #ffffff;
+      border: none;
+      font-weight: 800;
+      cursor: pointer;
+      padding: 2px 5px;
+      font-size: 13px;
+    }
+    .tb-btn.github {
+      background: #2563eb;
+      border-color: #2563eb;
+    }
+    .tb-btn.github:hover {
+      background: #1d4ed8;
+    }
+    .tb-btn.save {
+      background: #d97706;
+      border-color: #d97706;
+      color: #ffffff;
+    }
+    .tb-btn.save:hover {
+      background: #b45309;
+    }
+    .tb-btn.exit {
+      background: #141414;
+      border: 1.5px solid #ffffff;
+    }
+
+    /* 메인 헤더 */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(247, 246, 242, 0.96);
+      backdrop-filter: blur(10px);
+      border-bottom: 2px solid var(--line);
+    }
+    body.edit-mode .site-header {
+      top: 52px;
+    }
+    .header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 15px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .brand { font-weight: 900; font-size: 17px; letter-spacing: -0.02em; }
+    .brand span { color: var(--brand-green); }
+    .nav-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .nav-btn {
+      padding: 7px 13px;
+      border-radius: 999px;
+      border: 1.5px solid var(--line);
+      background: #ffffff;
+      color: var(--ink);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.15s ease;
+    }
+    .nav-btn:hover { background: var(--ink); color: #ffffff; }
+    .nav-btn.edit-active { background: var(--accent); color: #ffffff; }
+
+    .container { max-width: 1120px; margin: 0 auto; padding: 40px 24px 100px; }
+    .hero {
+      background: var(--surface);
+      border: 2px solid var(--line);
+      border-radius: 18px;
+      padding: 28px;
+      margin-bottom: 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 20px;
+      flex-wrap: wrap;
+      box-shadow: 4px 4px 0 var(--line);
+    }
+    .badge {
+      display: inline-block;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: var(--brand-blue-soft);
+      color: var(--brand-blue);
+      border: 1.5px solid var(--line);
+      font-size: 11.5px;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+    h1 { font-size: clamp(26px, 3.6vw, 38px); font-weight: 900; letter-spacing: -0.03em; margin-bottom: 8px; }
+    .hero-desc { color: var(--ink-sub); font-size: 15px; max-width: 680px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; margin-bottom: 24px; }
+    .card {
+      background: var(--surface);
+      border: 2px solid var(--line);
+      border-radius: 16px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+      box-shadow: 4px 4px 0 var(--line);
+    }
+    .card-tag {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--brand-green-soft);
+      color: var(--brand-green);
+      border: 1.5px solid var(--line);
+      font-size: 11px;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+    .card-title { font-size: 18px; font-weight: 900; margin-bottom: 6px; }
+    .card-sub { font-size: 13.5px; color: var(--ink-sub); }
+    .card-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 16px;
+      border-radius: 10px;
+      background: var(--ink);
+      color: #ffffff;
+      border: 1.5px solid var(--line);
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .btn-primary:hover { background: var(--accent); }
+    .btn-outline {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 14px;
+      border-radius: 10px;
+      background: #f7f6f2;
+      color: var(--ink);
+      border: 1.5px solid var(--line);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .btn-outline:hover { background: var(--ink); color: #ffffff; }
+    .order-banner {
+      background: var(--surface);
+      border: 2px solid var(--line);
+      border-radius: 16px;
+      padding: 20px 24px;
+      margin-bottom: 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      box-shadow: 4px 4px 0 var(--line);
+    }
+
+    /* 편집 모드 하이라이트 및 링크 수정 칩 */
+    body.edit-mode .editable-text {
+      outline: 2px dashed rgba(200, 75, 49, 0.75);
+      outline-offset: 3px;
+      border-radius: 6px;
+      cursor: text;
+    }
+    body.edit-mode .editable-text:focus {
+      outline: 2px solid var(--accent);
+      background: #fff8f6;
+    }
+    .edit-link-btn {
+      display: none;
+      padding: 7px 11px;
+      border-radius: 9px;
+      border: 1.5px solid var(--line);
+      background: var(--brand-blue-soft);
+      color: var(--brand-blue);
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    body.edit-mode .edit-link-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* 모달 공통 */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 20, 20, 0.6);
+      backdrop-filter: blur(3px);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      width: 100%;
+      max-width: 420px;
+      background: #ffffff;
+      color: var(--ink);
+      border: 2px solid var(--line);
+      border-radius: 16px;
+      padding: 26px 22px;
+      text-align: left;
+      box-shadow: 4px 4px 0 var(--line);
+    }
+    .modal-card.center { text-align: center; max-width: 380px; }
+    .code-input {
+      width: 100%;
+      margin: 16px 0 8px;
+      padding: 12px;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: 0.3em;
+      text-align: center;
+      border: 1.5px solid var(--line);
+      border-radius: 10px;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .field-input {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1.5px solid var(--line);
+      border-radius: 8px;
+      font-size: 13px;
+      font-family: inherit;
+      margin-top: 4px;
+      margin-bottom: 12px;
+    }
+    .field-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+    .modal-err { min-height: 18px; font-size: 12px; font-weight: 700; color: var(--accent); margin-bottom: 12px; }
+    .modal-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+    #toastMsg {
+      position: fixed;
+      right: 22px;
+      bottom: 22px;
+      z-index: 120;
+      background: #141414;
+      color: #ffffff;
+      border: 2px solid #141414;
+      border-radius: 12px;
+      padding: 11px 16px;
+      font-size: 13px;
+      font-weight: 800;
+      box-shadow: 4px 4px 0 #141414;
+      opacity: 0;
+      transform: translateY(8px);
+      pointer-events: none;
+      transition: all 0.2s ease;
+    }
+    #toastMsg.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 720px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body data-filename="ai_world_explore.html" data-home="./index.html">
+  <!-- 최상단 교사 편집 툴바 -->
+  <div id="editToolbar" role="toolbar" aria-label="교사 편집 모드 도구">
+    <div class="toolbar-inner">
+      <div class="toolbar-group">
+        <span class="tb-badge">● 편집 모드</span>
+        <button type="button" class="tb-btn" onclick="execFormat('bold')" title="굵게"><b>B</b></button>
+        <button type="button" id="hlToggleBtn" class="tb-btn" onclick="toggleHighlight()" title="형광펜">🖍️ 형광펜</button>
+        <select id="fontSelect" class="tb-select" onchange="applyFontFamily(this.value)" title="글꼴">
+          <option value="'Noto Sans KR', sans-serif">고딕 (기본)</option>
+          <option value="'Noto Serif KR', serif">명조</option>
+          <option value="'JetBrains Mono', monospace">모노</option>
+        </select>
+        <select id="colorSelect" class="tb-select" onchange="applyForeColor(this.value)" title="글자 색상">
+          <option value="#141414">🎨 색상 · 검정</option>
+          <option value="#c84b31">🎨 색상 · 코랄레드</option>
+          <option value="#1e7a56">🎨 색상 · 그린</option>
+          <option value="#2563eb">🎨 색상 · 블루</option>
+        </select>
+        <div class="tb-size-box">
+          <span>크기</span>
+          <button type="button" onclick="stepFontSize(-2)">−</button>
+          <span id="fontSizeVal">16px</span>
+          <button type="button" onclick="stepFontSize(2)">+</button>
+        </div>
+        <div class="tb-size-box">
+          <span>줄간격</span>
+          <button type="button" onclick="stepLineHeight(-0.1)">−</button>
+          <span id="lineHeightVal">1.6</span>
+          <button type="button" onclick="stepLineHeight(0.1)">+</button>
+        </div>
+      </div>
+
+      <div class="toolbar-group">
+        <button type="button" class="tb-btn github" onclick="openGithubModal()">☁️ GitHub 반영</button>
+        <button type="button" class="tb-btn" onclick="openGithubModal()" title="GitHub 설정">⚙️</button>
+        <button type="button" class="tb-btn save" onclick="exportCleanHtml()">💾 저장</button>
+        <button type="button" class="tb-btn exit" onclick="exitEditMode()">종료</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 메인 헤더 -->
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="./index.html" class="brand"><span class="editable-text">함쌤의 <span>정보 LAB</span></span></a>
+      <div class="nav-group">
+        <a href="./index.html" class="nav-btn">메인화면</a>
+        <button type="button" id="editModeBtn" class="nav-btn" onclick="handleEditModeToggle()">교사 편집</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div>
+        <span class="badge editable-text">REGULAR CLASS · AI WORLD</span>
+        <h1 class="editable-text">AI 세상 탐색하기</h1>
+        <p class="hero-desc editable-text">01차시 안내 자료와 02차시 발표 안내 자료를 미리캔버스 링크로 바로 열 수 있으며, 가장 아래에서 발표 순서 추첨기로 이동할 수 있습니다.</p>
+      </div>
+    </section>
+
+    <section class="grid-2">
+      <article class="card">
+        <div>
+          <span class="card-tag editable-text">수업 자료 01 · 미리캔버스</span>
+          <h2 class="card-title editable-text">01차시 AI 세상 탐색하기 안내</h2>
+          <p class="card-sub editable-text">수행평가 성취기준, 평가기준, 주제 안내 및 준비 방법을 담은 미리캔버스 자료입니다.</p>
+        </div>
+        <div class="card-actions">
+          <a id="card1Link" href="https://www.miricanvas.com/login?redirect=%2Fv2%2Fko%2Fdesign2%2Ff745d0a4-a258-41a5-8201-849664078d2e%3Flocation%3Dworkspace%26type%3Dcopy_link" target="_blank" rel="noopener noreferrer" class="btn-primary editable-text">🔗 자료 열기 →</a>
+          <button type="button" class="edit-link-btn" onclick="editTargetLink('card1Link', '01차시 미리캔버스 링크')">🔗 링크 변경</button>
+        </div>
+      </article>
+
+      <article class="card">
+        <div>
+          <span class="card-tag editable-text">수업 자료 02 · 미리캔버스</span>
+          <h2 class="card-title editable-text">02차시 AI 세상 탐색하기 발표 안내</h2>
+          <p class="card-sub editable-text">과제 제출 방법과 발표 진행 안내사항을 담은 미리캔버스 자료입니다.</p>
+        </div>
+        <div class="card-actions">
+          <a id="card2Link" href="https://www.miricanvas.com/login?redirect=%2Fv2%2Fko%2Fdesign2%2F36d790eb-bf7d-4be7-add0-30282aee8bfa%3Flocation%3Dworkspace%26type%3Dcopy_link" target="_blank" rel="noopener noreferrer" class="btn-primary editable-text">🔗 자료 열기 →</a>
+          <button type="button" class="edit-link-btn" onclick="editTargetLink('card2Link', '02차시 미리캔버스 링크')">🔗 링크 변경</button>
+        </div>
+      </article>
+    </section>
+
+    <section id="order-section" class="order-banner">
+      <div>
+        <span class="card-tag editable-text">발표 순서 추첨기</span>
+        <h2 class="card-title editable-text" style="margin-bottom:4px;">ai_world_explore_발표순서추첨기.html</h2>
+        <p class="card-sub editable-text">1~9반 랜덤 발표 순서 추첨기 HTML 파일로 바로 연결됩니다.</p>
+      </div>
+      <div class="card-actions">
+        <a id="drawLink" href="./ai_world_explore_발표순서추첨기.html" target="_blank" rel="noopener noreferrer" class="btn-primary editable-text">🎲 발표 순서 뽑기 파일 열기 →</a>
+        <button type="button" class="edit-link-btn" onclick="editTargetLink('drawLink', '발표 순서 추첨기 링크')">🔗 링크 변경</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- 교사 암호 모달 -->
+  <div id="authModal" class="modal-backdrop" onclick="if(event.target.id==='authModal') closeAuthModal()">
+    <div class="modal-card center">
+      <div style="font-size:11px; font-weight:800; color:var(--accent); letter-spacing:0.1em;">TEACHER AUTHENTICATION</div>
+      <div style="font-size:19px; font-weight:900; margin-top:4px;">교사 편집 암호 입력</div>
+      <p style="font-size:13px; color:var(--ink-sub); margin-top:6px;">교사 암호를 입력하면 상단 편집 툴바가 열립니다.</p>
+      <input id="authInput" class="code-input" type="password" inputmode="numeric" maxlength="10" placeholder="••••" autocomplete="off" />
+      <div id="authErr" class="modal-err"></div>
+      <div class="modal-btns">
+        <button type="button" class="btn-outline" style="justify-content:center;" onclick="closeAuthModal()">취소</button>
+        <button type="button" class="btn-primary" style="justify-content:center;" onclick="verifyTeacherCode()">확인</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- GitHub 반영 설정 모달 -->
+  <div id="githubModal" class="modal-backdrop" onclick="if(event.target.id==='githubModal') closeGithubModal()">
+    <div class="modal-card">
+      <div style="font-size:11px; font-weight:800; color:var(--brand-blue); letter-spacing:0.08em;">GITHUB CONTENTS API</div>
+      <div style="font-size:18px; font-weight:900; margin-top:4px; margin-bottom:12px;">GitHub 저장소 반영 설정</div>
+      <label class="field-label" for="ghOwner">Owner (사용자/조직명)</label>
+      <input id="ghOwner" class="field-input" type="text" placeholder="예: ham-teacher" />
+      <label class="field-label" for="ghRepo">Repository (저장소명)</label>
+      <input id="ghRepo" class="field-input" type="text" placeholder="예: informatics-lab" />
+      <label class="field-label" for="ghBranch">Branch</label>
+      <input id="ghBranch" class="field-input" type="text" value="main" />
+      <label class="field-label" for="ghToken">Personal Access Token (로컬 브라우저만 저장)</label>
+      <input id="ghToken" class="field-input" type="password" placeholder="ghp_..." />
+      <div class="modal-btns">
+        <button type="button" class="btn-outline" style="justify-content:center;" onclick="closeGithubModal()">닫기</button>
+        <button type="button" class="btn-primary" style="justify-content:center;" onclick="pushToGithub()">저장소 반영</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastMsg"></div>
+
+  <script>
+    const TEACHER_PASSCODE_HASH = '85d6385b945c0d602103db39b0b654b2af93b5127938e26a959c123f0789b948';
+    const GH_CFG_KEY = 'informatics_lab_gh_cfg_v1';
+    let isTeacherAuthed = false;
+    let isEditMode = false;
+    let highlightEnabled = false;
+    let currentFontPx = 16;
+    let currentLineHeight = 1.6;
+
+    function showToast(msg) {
+      const el = document.getElementById('toastMsg');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+    }
+
+    async function sha256Hex(message) {
+      if (window.crypto && window.crypto.subtle) {
+        const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(message));
+        return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+      }
+      return '';
+    }
+
+    function setEditableTargets(active) {
+      document.querySelectorAll('.editable-text').forEach((el) => {
+        if (el.tagName === 'A') {
+          el.setAttribute('contenteditable', 'false');
+        } else {
+          el.setAttribute('contenteditable', active ? 'true' : 'false');
+        }
+      });
+    }
+
+    document.addEventListener('click', (e) => {
+      if (!isEditMode) return;
+      const linkEl = e.target.closest('a.editable-text');
+      if (linkEl) {
+        e.preventDefault();
+        const nextHref = window.prompt('연결할 URL을 입력하세요:', linkEl.getAttribute('href') || '');
+        if (nextHref !== null && nextHref.trim() !== '') {
+          linkEl.setAttribute('href', nextHref.trim());
+          showToast('링크가 수정되었습니다.');
+        }
+      }
+    }, true);
+
+    function editTargetLink(id, label) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const nextHref = window.prompt(label + ' URL을 입력하세요:', el.getAttribute('href') || '');
+      if (nextHref !== null && nextHref.trim() !== '') {
+        el.setAttribute('href', nextHref.trim());
+        showToast('링크가 수정되었습니다.');
+      }
+    }
+
+    function execFormat(cmd, val = null) {
+      document.execCommand(cmd, false, val);
+    }
+
+    function toggleHighlight() {
+      highlightEnabled = !highlightEnabled;
+      document.getElementById('hlToggleBtn').classList.toggle('active', highlightEnabled);
+      document.execCommand('hiliteColor', false, highlightEnabled ? '#fde047' : 'transparent');
+    }
+
+    function applyFontFamily(fontVal) {
+      document.body.style.fontFamily = fontVal;
+      showToast('글꼴이 변경되었습니다.');
+    }
+
+    function applyForeColor(colorVal) {
+      document.execCommand('foreColor', false, colorVal);
+    }
+
+    function stepFontSize(delta) {
+      currentFontPx = Math.max(12, Math.min(28, currentFontPx + delta));
+      document.getElementById('fontSizeVal').textContent = currentFontPx + 'px';
+      document.querySelectorAll('.hero-desc, .card-sub').forEach((el) => {
+        el.style.fontSize = currentFontPx + 'px';
+      });
+    }
+
+    function stepLineHeight(delta) {
+      currentLineHeight = Math.round(Math.max(1.2, Math.min(2.4, currentLineHeight + delta)) * 10) / 10;
+      document.getElementById('lineHeightVal').textContent = currentLineHeight.toFixed(1);
+      document.body.style.lineHeight = String(currentLineHeight);
+    }
+
+    function enableEditMode() {
+      isEditMode = true;
+      document.body.classList.add('edit-mode');
+      setEditableTargets(true);
+      const btn = document.getElementById('editModeBtn');
+      btn.textContent = '편집 모드 ON';
+      btn.classList.add('edit-active');
+      showToast('상단 교사 편집 툴바가 열렸습니다.');
+    }
+
+    function exitEditMode() {
+      isEditMode = false;
+      highlightEnabled = false;
+      document.getElementById('hlToggleBtn').classList.remove('active');
+      document.body.classList.remove('edit-mode');
+      setEditableTargets(false);
+      const btn = document.getElementById('editModeBtn');
+      btn.textContent = '교사 편집';
+      btn.classList.remove('edit-active');
+    }
+
+    function handleEditModeToggle() {
+      if (isEditMode) {
+        exitEditMode();
+        return;
+      }
+      if (isTeacherAuthed) {
+        enableEditMode();
+        return;
+      }
+      document.getElementById('authErr').textContent = '';
+      const inp = document.getElementById('authInput');
+      inp.value = '';
+      document.getElementById('authModal').classList.add('open');
+      setTimeout(() => inp.focus(), 40);
+    }
+
+    function closeAuthModal() {
+      document.getElementById('authModal').classList.remove('open');
+    }
+
+    async function verifyTeacherCode() {
+      const inp = document.getElementById('authInput');
+      const h = await sha256Hex(inp.value.trim());
+      if (h === TEACHER_PASSCODE_HASH) {
+        isTeacherAuthed = true;
+        inp.value = '';
+        closeAuthModal();
+        enableEditMode();
+      } else {
+        document.getElementById('authErr').textContent = '암호가 일치하지 않습니다.';
+        inp.value = '';
+        inp.focus();
+      }
+    }
+
+    document.getElementById('authInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') verifyTeacherCode();
+      if (e.key === 'Escape') closeAuthModal();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      const tag = (e.target && e.target.tagName) || '';
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (e.target && e.target.isContentEditable)) return;
+      if (e.key === 'e' || e.key === 'E' || e.key === 'ㄱ') {
+        e.preventDefault();
+        handleEditModeToggle();
+      }
+    });
+
+    function openGithubModal() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(GH_CFG_KEY) || '{}');
+        document.getElementById('ghOwner').value = saved.owner || '';
+        document.getElementById('ghRepo').value = saved.repo || '';
+        document.getElementById('ghBranch').value = saved.branch || 'main';
+        document.getElementById('ghToken').value = saved.token || '';
+      } catch (e) {}
+      document.getElementById('githubModal').classList.add('open');
+    }
+
+    function closeGithubModal() {
+      document.getElementById('githubModal').classList.remove('open');
+    }
+
+    function buildCleanHtml() {
+      const clone = document.documentElement.cloneNode(true);
+      clone.querySelector('body').classList.remove('edit-mode');
+      clone.querySelectorAll('.editable-text').forEach((el) => {
+        el.removeAttribute('contenteditable');
+      });
+      return '<!DOCTYPE html>\n' + clone.outerHTML;
+    }
+
+    function exportCleanHtml() {
+      const htmlOut = buildCleanHtml();
+      const blob = new Blob([htmlOut], { type: 'text/html;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = document.body.getAttribute('data-filename') || 'ai_world_explore.html';
+      a.click();
+      showToast('HTML 파일이 다운로드되었습니다.');
+    }
+
+    async function pushToGithub() {
+      const owner = document.getElementById('ghOwner').value.trim();
+      const repo = document.getElementById('ghRepo').value.trim();
+      const branch = document.getElementById('ghBranch').value.trim() || 'main';
+      const token = document.getElementById('ghToken').value.trim();
+      const filename = document.body.getAttribute('data-filename') || 'ai_world_explore.html';
+
+      if (!owner || !repo || !token) {
+        showToast('Owner, Repository, Token을 모두 입력하세요.');
+        return;
+      }
+      localStorage.setItem(GH_CFG_KEY, JSON.stringify({ owner, repo, branch, token }));
+
+      const apiBase = `https://api.github.com/repos/${owner}/${repo}/contents/${filename}`;
+      const headers = {
+        Authorization: `Bearer ${token}`,
+        Accept: 'application/vnd.github+json',
+        'Content-Type': 'application/json'
+      };
+
+      try {
+        let sha = '';
+        const getRes = await fetch(`${apiBase}?ref=${encodeURIComponent(branch)}`, { headers });
+        if (getRes.ok) {
+          const getData = await getRes.json();
+          sha = getData.sha || '';
+        }
+        const cleanText = buildCleanHtml();
+        const bytes = new TextEncoder().encode(cleanText);
+        let bin = '';
+        bytes.forEach((b) => { bin += String.fromCharCode(b); });
+        const contentB64 = btoa(bin);
+
+        const putRes = await fetch(apiBase, {
+          method: 'PUT',
+          headers,
+          body: JSON.stringify({
+            message: `Update ${filename} via teacher edit mode`,
+            content: contentB64,
+            branch,
+            ...(sha ? { sha } : {})
+          })
+        });
+        if (!putRes.ok) throw new Error('GitHub API error');
+        closeGithubModal();
+        showToast('GitHub 저장소에 반영되었습니다.');
+      } catch (err) {
+        showToast('GitHub 반영에 실패했습니다. 설정값을 확인하세요.');
+      }
+    }
+  </script>
+</body>
+</html>
+```[cite: 12]
