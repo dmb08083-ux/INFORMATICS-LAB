@@ -1,0 +1,2287 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI 세상 탐색하기 — 함쌤의 정보 LAB</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&family=Noto+Sans+KR:wght@400;500;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-paper: #f7f6f2;
+      --surface: #ffffff;
+      --ink: #141414;
+      --ink-sub: #4a4a4a;
+      --ink-muted: #7c7a74;
+      --brand-green: #1e7a56;
+      --brand-green-soft: #e6f4ee;
+      --brand-blue: #2563eb;
+      --brand-blue-soft: #eff6ff;
+      --accent: #c84b31;
+      --line: #e4e2dc;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg-paper);
+      color: var(--ink);
+      font-family: 'Noto Sans KR', 'Inter', sans-serif;
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+    a { color: inherit; text-decoration: none; }
+    .site-header {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(247, 246, 242, 0.92); backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line);
+    }
+    .header-inner {
+      max-width: 1120px; margin: 0 auto; padding: 15px 24px;
+      display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+    }
+    .brand { font-weight: 900; font-size: 17px; letter-spacing: -0.02em; }
+    .brand span { color: var(--brand-green); }
+    .nav-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .nav-btn {
+      padding: 7px 13px; border-radius: 999px; border: 1px solid var(--line);
+      background: #ffffff; color: var(--ink); font-size: 12.5px; font-weight: 700;
+      cursor: pointer; font-family: inherit; transition: all 0.15s ease;
+    }
+    .nav-btn:hover { border-color: var(--ink); background: #efeee9; }
+    .nav-btn.teacher {
+      background: #141414; color: #ffffff; border-color: #141414;
+    }
+    .nav-btn.teacher:hover { background: var(--accent); border-color: var(--accent); }
+    .container { max-width: 1120px; margin: 0 auto; padding: 40px 24px 80px; }
+    .hero {
+      background: var(--surface); border: 1px solid var(--line); border-radius: 18px;
+      padding: 28px; margin-bottom: 28px;
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; flex-wrap: wrap;
+    }
+    .badge {
+      display: inline-block; padding: 4px 11px; border-radius: 999px;
+      background: var(--brand-blue-soft); color: var(--brand-blue);
+      font-size: 11.5px; font-weight: 800; margin-bottom: 10px;
+    }
+    h1 { font-size: clamp(26px, 3.6vw, 38px); font-weight: 900; letter-spacing: -0.03em; margin-bottom: 8px; }
+    .hero-desc { color: var(--ink-sub); font-size: 15px; max-width: 680px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; margin-bottom: 24px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--line); border-radius: 16px;
+      padding: 22px; display: flex; flex-direction: column; justify-content: space-between; gap: 16px;
+    }
+    .card-tag {
+      display: inline-block; padding: 3px 9px; border-radius: 999px;
+      background: var(--brand-green-soft); color: var(--brand-green);
+      font-size: 11px; font-weight: 800; margin-bottom: 8px;
+    }
+    .card-title { font-size: 18px; font-weight: 900; margin-bottom: 6px; }
+    .card-sub { font-size: 13.5px; color: var(--ink-sub); }
+    .card-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .btn-primary {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 10px 16px; border-radius: 10px; background: var(--ink); color: #ffffff;
+      font-size: 13.5px; font-weight: 800; border: none; cursor: pointer; font-family: inherit;
+    }
+    .btn-primary:hover { background: var(--accent); }
+    .btn-outline {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 9px 14px; border-radius: 10px; background: #f7f6f2; color: var(--ink);
+      border: 1px solid var(--line); font-size: 13px; font-weight: 700; cursor: pointer; font-family: inherit;
+    }
+    .btn-outline:hover { border-color: var(--ink); }
+
+    /* Order Link Strip */
+    .order-banner {
+      background: var(--surface); border: 1px solid var(--line); border-radius: 16px;
+      padding: 20px 24px; margin-bottom: 28px;
+      display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap;
+    }
+
+    /* Teacher-Only Presenter Tool Drawer (Hidden until password verified) */
+    #presenterToolSection {
+      display: none;
+      background: #16181d; color: #f3f5f8; border: 1px solid #2b303c; border-radius: 18px;
+      padding: 24px; margin-top: 24px; box-shadow: 0 18px 44px rgba(0, 0, 0, 0.25);
+    }
+    #presenterToolSection.unlocked { display: block; }
+    .pt-header {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+      padding-bottom: 14px; border-bottom: 1px solid #2b303c; margin-bottom: 18px;
+    }
+    .class-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 16px; }
+    .class-tab {
+      padding: 6px 12px; border-radius: 8px; border: 1px solid #2f3542; background: #1e222a;
+      color: #cbd5e1; font-size: 12.5px; font-weight: 700; cursor: pointer; font-family: inherit;
+    }
+    .class-tab.active { background: var(--accent); color: #ffffff; border-color: var(--accent); }
+    .draw-box {
+      background: #1e222a; border: 1px solid #2f3542; border-radius: 14px;
+      padding: 18px; margin-bottom: 18px;
+      display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;
+    }
+    .picked-number {
+      font-family: 'JetBrains Mono', monospace; font-size: 32px; font-weight: 900; color: #5eead4;
+    }
+    .student-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(125px, 1fr)); gap: 8px;
+    }
+    .stu-tile {
+      background: #1e222a; border: 1px solid #2f3542; border-radius: 10px;
+      padding: 10px; display: flex; flex-direction: column; gap: 6px; font-size: 12.5px;
+    }
+    .stu-tile.done { border-color: #22c55e; background: rgba(34, 197, 94, 0.12); }
+    .stu-tile.absent { border-color: #ef4444; background: rgba(239, 68, 68, 0.12); opacity: 0.75; }
+    .stu-actions { display: flex; gap: 4px; }
+    .mini-btn {
+      flex: 1; padding: 4px; border-radius: 6px; border: 1px solid #3a4252;
+      background: #14171c; color: #e2e8f0; font-size: 11px; font-weight: 700; cursor: pointer;
+    }
+
+
+    #pageGateOverlay {
+      position: fixed; inset: 0; z-index: 200;
+      background: #f7f6f2;
+      display: flex; align-items: center; justify-content: center; padding: 20px;
+    }
+    #pageGateOverlay.unlocked { display: none; }
+    .gate-card {
+      width: 100%; max-width: 400px; background: #ffffff; color: var(--ink);
+      border: 1px solid var(--line); border-radius: 18px; padding: 28px 24px;
+      text-align: center; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.08);
+    }
+
+    /* Auth Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.55); backdrop-filter: blur(4px);
+      z-index: 100; display: none; align-items: center; justify-content: center; padding: 20px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      width: 100%; max-width: 380px; background: #ffffff; color: var(--ink);
+      border-radius: 16px; padding: 26px 22px; text-align: center; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.3);
+    }
+    .code-input {
+      width: 100%; margin: 16px 0 8px; padding: 12px; font-size: 20px; font-weight: 800;
+      letter-spacing: 0.3em; text-align: center; border: 1.5px solid var(--line); border-radius: 10px;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .modal-err { min-height: 18px; font-size: 12px; font-weight: 700; color: var(--accent); margin-bottom: 12px; }
+    .modal-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    @media (max-width: 720px) { .grid-2 { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div id="pageGateOverlay">
+    <div class="gate-card">
+      <div style="font-size:11px; font-weight:800; color:var(--brand-green); letter-spacing:0.1em;">COURSE ACCESS</div>
+      <div style="font-size:21px; font-weight:900; margin-top:4px;">AI 세상 탐색하기 입장 암호</div>
+      <p style="font-size:13px; color:var(--ink-sub); margin-top:6px;">과정 상세 페이지에 입장하려면 암호를 입력하세요.</p>
+      <input id="pageGateInput" class="code-input" type="password" inputmode="numeric" maxlength="10" placeholder="••••" autocomplete="off" />
+      <div id="pageGateErr" class="modal-err"></div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <a href="./index.html" class="btn-outline" style="justify-content:center;">← 포털 메인</a>
+        <button type="button" class="btn-primary" style="justify-content:center;" onclick="verifyPageGate()">입장하기</button>
+      </div>
+    </div>
+  </div>
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="./index.html" class="brand">함쌤의 <span>정보 LAB</span></a>
+      <div class="nav-group">
+        <a href="./index.html" class="nav-btn">← 포털 메인</a>
+        <a href="#order-section" class="nav-btn">발표 순서 기록 파일</a>
+        <button type="button" class="nav-btn teacher" onclick="openPresenterAuth()">🔒 발표자용 도구</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div>
+        <span class="badge">REGULAR CLASS · AI WORLD</span>
+        <h1>AI 세상 탐색하기</h1>
+        <p class="hero-desc">
+          수행평가 안내 PDF와 발표 안내 PDF를 바로 확인할 수 있습니다. 발표자용 도구는 교사 암호 인증 후 열립니다.
+        </p>
+      </div>
+      <div class="card-actions">
+        <button type="button" class="btn-primary" onclick="openPresenterAuth()">🔒 발표자용 도구 열기</button>
+      </div>
+    </section>
+
+    <section class="grid-2">
+      <article class="card">
+        <div>
+          <span class="card-tag">PDF 자료 01</span>
+          <h2 class="card-title">01차시 (AI 세상 탐색하기_안내).pdf</h2>
+          <p class="card-sub">수행평가 성취기준, 평가기준, 주제 안내 및 준비 방법을 담은 PDF 파일입니다.</p>
+        </div>
+        <div class="card-actions">
+          <a href="./01차시(AI 세상 탐색하기_안내)_2.pdf" target="_blank" rel="noopener noreferrer" class="btn-primary">📄 PDF 열기 →</a>
+          <a href="./01차시(AI 세상 탐색하기_안내)_2.pdf" download="01차시(AI 세상 탐색하기_안내)_2.pdf" class="btn-outline">다운로드</a>
+        </div>
+      </article>
+
+      <article class="card">
+        <div>
+          <span class="card-tag">PDF 자료 02</span>
+          <h2 class="card-title">02차시 (AI 세상 탐색하기_발표).pdf</h2>
+          <p class="card-sub">캔바 과제 제출 방법과 발표 진행 안내사항을 담은 PDF 파일입니다.</p>
+        </div>
+        <div class="card-actions">
+          <a href="./02차시(AI 세상 탐색하기_발표)_2.pdf" target="_blank" rel="noopener noreferrer" class="btn-primary">📄 PDF 열기 →</a>
+          <a href="./02차시(AI 세상 탐색하기_발표)_2.pdf" download="02차시(AI 세상 탐색하기_발표)_2.pdf" class="btn-outline">다운로드</a>
+        </div>
+      </article>
+    </section>
+
+    <section id="order-section" class="order-banner">
+      <div>
+        <span class="card-tag">발표 순서 기록 데이터</span>
+        <h2 class="card-title" style="margin-bottom:4px;">AI세상탐색하기_발표기록_2026-12-03.json</h2>
+        <p class="card-sub">1반~9반 발표 기록 JSON 파일과 바로 연결되어 있으며, 교사 암호 인증 후 발표 순서 뽑기 및 기록 도구를 사용할 수 있습니다.</p>
+      </div>
+      <div class="card-actions">
+        <a href="./AI세상탐색하기_발표기록_2026-12-03.json" download="AI세상탐색하기_발표기록_2026-12-03.json" class="btn-outline">JSON 파일 다운로드</a>
+        <button type="button" class="btn-primary" onclick="openPresenterAuth()">🔒 발표 순서 뽑기 · 도구 열기 →</button>
+      </div>
+    </section>
+
+    <!-- Teacher-Only Presenter & Draw Tool (Unlocked only after password verification) -->
+    <section id="presenterToolSection">
+      <div class="pt-header">
+        <div>
+          <span style="font-size:11px; font-weight:800; color:#5eead4; letter-spacing:0.08em;">TEACHER ONLY · PRESENTER TOOL</span>
+          <h2 style="font-size:20px; font-weight:900; margin-top:2px;">발표 순서 뽑기 &amp; 반별 발표 기록</h2>
+        </div>
+        <div class="card-actions">
+          <button type="button" class="btn-outline" style="background:#232834; color:#fff; border-color:#3a4252;" onclick="exportPresentJson()">기록 JSON 저장</button>
+          <button type="button" class="btn-outline" style="background:#232834; color:#fff; border-color:#3a4252;" onclick="lockPresenterTool()">잠그기</button>
+        </div>
+      </div>
+
+      <div id="classTabs" class="class-tabs"></div>
+
+      <div class="draw-box">
+        <div>
+          <div style="font-size:12px; color:#94a3b8; font-weight:700;">현재 뽑힌 발표 번호</div>
+          <div id="pickedDisplay" class="picked-number">-번</div>
+        </div>
+        <div class="card-actions">
+          <button type="button" class="btn-primary" onclick="drawNextPresenter()">🎲 다음 발표자 뽑기</button>
+          <button type="button" class="btn-outline" style="background:#14171c; color:#fff; border-color:#3a4252;" onclick="shuffleClassOrder()">순서 새로 섞기</button>
+        </div>
+      </div>
+
+      <div id="studentGrid" class="student-grid"></div>
+    </section>
+  </main>
+
+  <div id="authModal" class="modal-backdrop" onclick="if(event.target.id==='authModal') closeAuthModal()">
+    <div class="modal-card">
+      <div style="font-size:11px; font-weight:800; color:var(--accent); letter-spacing:0.1em;">TEACHER AUTHENTICATION</div>
+      <div style="font-size:19px; font-weight:900; margin-top:4px;">발표자용 도구 암호 입력</div>
+      <p style="font-size:13px; color:var(--ink-sub); margin-top:6px;">교사 암호를 입력해야 발표자용 도구를 볼 수 있습니다.</p>
+      <input id="authInput" class="code-input" type="password" inputmode="numeric" maxlength="10" placeholder="••••" autocomplete="off" />
+      <div id="authErr" class="modal-err"></div>
+      <div class="modal-btns">
+        <button type="button" class="btn-outline" style="justify-content:center;" onclick="closeAuthModal()">취소</button>
+        <button type="button" class="btn-primary" style="justify-content:center;" onclick="verifyPresenterAuth()">확인</button>
+      </div>
+    </div>
+  </div>
+
+  <script id="presentRecordData" type="application/json">
+{
+  "classes": {
+    "1": {
+      "id": 1,
+      "name": "1반",
+      "count": 28,
+      "isShuffled": false,
+      "students": [
+        {
+          "num": 1,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 2,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 3,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 4,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 5,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 6,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 7,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 8,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 9,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 10,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 11,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 12,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 13,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 14,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 15,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 16,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 17,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 18,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 19,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 20,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 21,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 22,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 23,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 24,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 25,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 26,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 27,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 28,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        }
+      ]
+    },
+    "2": {
+      "id": 2,
+      "name": "2반",
+      "count": 28,
+      "isShuffled": false,
+      "students": [
+        {
+          "num": 1,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 2,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 3,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 4,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 5,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 6,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 7,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 8,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 9,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 10,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 11,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 12,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 13,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 14,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 15,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 16,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 17,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 18,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 19,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 20,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 21,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 22,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 23,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 24,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 25,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 26,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 27,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 28,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        }
+      ]
+    },
+    "3": {
+      "id": 3,
+      "name": "3반",
+      "count": 28,
+      "isShuffled": false,
+      "students": [
+        {
+          "num": 1,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 2,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 3,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 4,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 5,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 6,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 7,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 8,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 9,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 10,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 11,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 12,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 13,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 14,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 15,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 16,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 17,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 18,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 19,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 20,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 21,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 22,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 23,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 24,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 25,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 26,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 27,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 28,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        }
+      ]
+    },
+    "4": {
+      "id": 4,
+      "name": "4반",
+      "count": 26,
+      "isShuffled": false,
+      "students": [
+        {
+          "num": 1,
+          "name": "",
+          "order": null,
+          "done": true,
+          "absent": false
+        },
+        {
+          "num": 2,
+          "name": "",
+          "order": null,
+          "done": true,
+          "absent": false
+        },
+        {
+          "num": 3,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 4,
+          "name": "",
+          "order": null,
+          "done": true,
+          "absent": false
+        },
+        {
+          "num": 5,
+          "name": "",
+          "order": null,
+          "done": true,
+          "absent": false
+        },
+        {
+          "num": 6,
+          "name": "",
+          "order": null,
+          "done": true,
+          "absent": false
+        },
+        {
+          "num": 7,
+          "name": "",
+          "order": null,
+          "done": true,
+          "absent": false
+        },
+        {
+          "num": 8,
+          "name": "",
+          "order": null,
+          "done": true,
+          "absent": false
+        },
+        {
+          "num": 9,
+          "name": "",
+          "order": null,
+          "done": true,
+          "absent": false
+        },
+        {
+          "num": 10,
+          "name": "",
+          "order": null,
+          "done": true,
+          "absent": false
+        },
+        {
+          "num": 11,
+          "name": "",
+          "order": null,
+          "done": true,
+          "absent": false
+        },
+        {
+          "num": 12,
+          "name": "",
+          "order": null,
+          "done": true,
+          "absent": false
+        },
+        {
+          "num": 13,
+          "name": "",
+          "order": null,
+          "done": true,
+          "absent": false
+        },
+        {
+          "num": 14,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 15,
+          "name": "",
+          "order": null,
+          "done": true,
+          "absent": false
+        },
+        {
+          "num": 16,
+          "name": "",
+          "order": null,
+          "done": true,
+          "absent": false
+        },
+        {
+          "num": 17,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 18,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 19,
+          "name": "",
+          "order": null,
+          "done": true,
+          "absent": false
+        },
+        {
+          "num": 20,
+          "name": "",
+          "order": null,
+          "done": true,
+          "absent": false
+        },
+        {
+          "num": 21,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 22,
+          "name": "",
+          "order": null,
+          "done": true,
+          "absent": false
+        },
+        {
+          "num": 23,
+          "name": "",
+          "order": null,
+          "done": true,
+          "absent": false
+        },
+        {
+          "num": 24,
+          "name": "",
+          "order": null,
+          "done": true,
+          "absent": false
+        },
+        {
+          "num": 25,
+          "name": "",
+          "order": null,
+          "done": true,
+          "absent": false
+        },
+        {
+          "num": 26,
+          "name": "",
+          "order": null,
+          "done": true,
+          "absent": false
+        }
+      ]
+    },
+    "5": {
+      "id": 5,
+      "name": "5반",
+      "count": 26,
+      "isShuffled": false,
+      "students": [
+        {
+          "num": 1,
+          "name": "",
+          "order": null,
+          "done": true,
+          "absent": false
+        },
+        {
+          "num": 2,
+          "name": "",
+          "order": null,
+          "done": true,
+          "absent": false
+        },
+        {
+          "num": 3,
+          "name": "",
+          "order": null,
+          "done": true,
+          "absent": false
+        },
+        {
+          "num": 4,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 5,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 6,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 7,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 8,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 9,
+          "name": "",
+          "order": null,
+          "done": true,
+          "absent": false
+        },
+        {
+          "num": 10,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 11,
+          "name": "",
+          "order": null,
+          "done": true,
+          "absent": false
+        },
+        {
+          "num": 12,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 13,
+          "name": "",
+          "order": null,
+          "done": true,
+          "absent": false
+        },
+        {
+          "num": 14,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 15,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 16,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 17,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 18,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 19,
+          "name": "",
+          "order": null,
+          "done": true,
+          "absent": false
+        },
+        {
+          "num": 20,
+          "name": "",
+          "order": null,
+          "done": true,
+          "absent": false
+        },
+        {
+          "num": 21,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 22,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 23,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 24,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 25,
+          "name": "",
+          "order": null,
+          "done": true,
+          "absent": false
+        },
+        {
+          "num": 26,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        }
+      ]
+    },
+    "6": {
+      "id": 6,
+      "name": "6반",
+      "count": 28,
+      "isShuffled": false,
+      "students": [
+        {
+          "num": 1,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 2,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 3,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 4,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 5,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 6,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 7,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 8,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 9,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 10,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 11,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 12,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 13,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 14,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 15,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 16,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 17,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 18,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 19,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 20,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 21,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 22,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 23,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 24,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 25,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 26,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 27,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 28,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        }
+      ]
+    },
+    "7": {
+      "id": 7,
+      "name": "7반",
+      "count": 28,
+      "isShuffled": false,
+      "students": [
+        {
+          "num": 1,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 2,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 3,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 4,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 5,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 6,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 7,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 8,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 9,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 10,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 11,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 12,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 13,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 14,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 15,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 16,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 17,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 18,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 19,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 20,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 21,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 22,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 23,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 24,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 25,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 26,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 27,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 28,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        }
+      ]
+    },
+    "8": {
+      "id": 8,
+      "name": "8반",
+      "count": 26,
+      "isShuffled": false,
+      "students": [
+        {
+          "num": 1,
+          "name": "",
+          "order": null,
+          "done": true,
+          "absent": false
+        },
+        {
+          "num": 2,
+          "name": "",
+          "order": null,
+          "done": true,
+          "absent": false
+        },
+        {
+          "num": 3,
+          "name": "",
+          "order": null,
+          "done": true,
+          "absent": false
+        },
+        {
+          "num": 4,
+          "name": "",
+          "order": null,
+          "done": true,
+          "absent": false
+        },
+        {
+          "num": 5,
+          "name": "",
+          "order": null,
+          "done": true,
+          "absent": false
+        },
+        {
+          "num": 6,
+          "name": "",
+          "order": null,
+          "done": true,
+          "absent": false
+        },
+        {
+          "num": 7,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 8,
+          "name": "",
+          "order": null,
+          "done": true,
+          "absent": false
+        },
+        {
+          "num": 9,
+          "name": "",
+          "order": null,
+          "done": true,
+          "absent": false
+        },
+        {
+          "num": 10,
+          "name": "",
+          "order": null,
+          "done": true,
+          "absent": false
+        },
+        {
+          "num": 11,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 12,
+          "name": "",
+          "order": null,
+          "done": true,
+          "absent": false
+        },
+        {
+          "num": 13,
+          "name": "",
+          "order": null,
+          "done": true,
+          "absent": false
+        },
+        {
+          "num": 14,
+          "name": "",
+          "order": null,
+          "done": true,
+          "absent": false
+        },
+        {
+          "num": 15,
+          "name": "",
+          "order": null,
+          "done": true,
+          "absent": false
+        },
+        {
+          "num": 16,
+          "name": "",
+          "order": null,
+          "done": true,
+          "absent": false
+        },
+        {
+          "num": 17,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 18,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 19,
+          "name": "",
+          "order": null,
+          "done": true,
+          "absent": false
+        },
+        {
+          "num": 20,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 21,
+          "name": "",
+          "order": null,
+          "done": true,
+          "absent": false
+        },
+        {
+          "num": 22,
+          "name": "",
+          "order": null,
+          "done": true,
+          "absent": false
+        },
+        {
+          "num": 23,
+          "name": "",
+          "order": null,
+          "done": true,
+          "absent": false
+        },
+        {
+          "num": 24,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 25,
+          "name": "",
+          "order": null,
+          "done": true,
+          "absent": false
+        },
+        {
+          "num": 26,
+          "name": "",
+          "order": null,
+          "done": true,
+          "absent": false
+        }
+      ]
+    },
+    "9": {
+      "id": 9,
+      "name": "9반",
+      "count": 28,
+      "isShuffled": false,
+      "students": [
+        {
+          "num": 1,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 2,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 3,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 4,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 5,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 6,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 7,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 8,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 9,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 10,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 11,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 12,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 13,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 14,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 15,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 16,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 17,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 18,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 19,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 20,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 21,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 22,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 23,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 24,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 25,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 26,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 27,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        },
+        {
+          "num": 28,
+          "name": "",
+          "order": null,
+          "done": false,
+          "absent": false
+        }
+      ]
+    }
+  },
+  "updatedAt": 1796266477349
+}
+  </script>
+
+  <script>
+    const TEACHER_PASSCODE_HASH = '85d6385b945c0d602103db39b0b654b2af93b5127938e26a959c123f0789b948';
+    let presentData = JSON.parse(document.getElementById('presentRecordData').textContent);
+    let activeClassKey = Object.keys(presentData.classes || {})[0] || '1';
+    let lastPickedNum = null;
+    let presenterUnlocked = false;
+
+    async function sha256Hex(message) {
+      if (window.crypto && window.crypto.subtle) {
+        const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(message));
+        return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+      }
+      return '';
+    }
+
+
+    const COURSE_ENTRY_HASHES = [
+      '8c9a013ab70c0434313e3e881c310b9ff24aff1075255ceede3f2c239c231623',
+      '85d6385b945c0d602103db39b0b654b2af93b5127938e26a959c123f0789b948'
+    ];
+
+    async function verifyPageGate() {
+      const inp = document.getElementById('pageGateInput');
+      const h = await sha256Hex(inp.value.trim());
+      if (COURSE_ENTRY_HASHES.includes(h)) {
+        inp.value = '';
+        document.getElementById('pageGateOverlay').classList.add('unlocked');
+      } else {
+        document.getElementById('pageGateErr').textContent = '입장 암호가 일치하지 않습니다.';
+        inp.value = '';
+        inp.focus();
+      }
+    }
+
+    document.getElementById('pageGateInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') verifyPageGate();
+    });
+
+    setTimeout(() => {
+      const gate = document.getElementById('pageGateOverlay');
+      if (gate && !gate.classList.contains('unlocked')) {
+        document.getElementById('pageGateInput')?.focus();
+      }
+    }, 50);
+
+    function openPresenterAuth() {
+      if (presenterUnlocked) {
+        document.getElementById('presenterToolSection').classList.add('unlocked');
+        document.getElementById('presenterToolSection').scrollIntoView({ behavior: 'smooth' });
+        return;
+      }
+      document.getElementById('authErr').textContent = '';
+      const inp = document.getElementById('authInput');
+      inp.value = '';
+      document.getElementById('authModal').classList.add('open');
+      setTimeout(() => inp.focus(), 40);
+    }
+
+    function closeAuthModal() {
+      document.getElementById('authModal').classList.remove('open');
+    }
+
+    function lockPresenterTool() {
+      presenterUnlocked = false;
+      document.getElementById('presenterToolSection').classList.remove('unlocked');
+    }
+
+    async function verifyPresenterAuth() {
+      const inp = document.getElementById('authInput');
+      const h = await sha256Hex(inp.value.trim());
+      if (h === TEACHER_PASSCODE_HASH) {
+        presenterUnlocked = true;
+        inp.value = '';
+        closeAuthModal();
+        const sec = document.getElementById('presenterToolSection');
+        sec.classList.add('unlocked');
+        renderPresenterUI();
+        sec.scrollIntoView({ behavior: 'smooth' });
+      } else {
+        document.getElementById('authErr').textContent = '암호가 일치하지 않습니다.';
+        inp.value = '';
+        inp.focus();
+      }
+    }
+
+    document.getElementById('authInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') verifyPresenterAuth();
+      if (e.key === 'Escape') closeAuthModal();
+    });
+
+    function renderPresenterUI() {
+      if (!presenterUnlocked) return;
+      const tabsEl = document.getElementById('classTabs');
+      tabsEl.innerHTML = '';
+      const keys = Object.keys(presentData.classes || {});
+      keys.forEach((k) => {
+        const cls = presentData.classes[k];
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'class-tab' + (k === activeClassKey ? ' active' : '');
+        btn.textContent = cls.name || (k + '반');
+        btn.onclick = () => { activeClassKey = k; lastPickedNum = null; document.getElementById('pickedDisplay').textContent = '-번'; renderPresenterUI(); };
+        tabsEl.appendChild(btn);
+      });
+
+      const cls = presentData.classes[activeClassKey];
+      const grid = document.getElementById('studentGrid');
+      grid.innerHTML = '';
+      if (!cls || !Array.isArray(cls.students)) return;
+
+      cls.students.forEach((stu) => {
+        const div = document.createElement('div');
+        div.className = 'stu-tile' + (stu.done ? ' done' : '') + (stu.absent ? ' absent' : '');
+        const orderBadge = stu.order ? `순서 #${stu.order}` : '미배정';
+        div.innerHTML = `
+          <div style="display:flex; justify-content:space-between; font-weight:800;">
+            <span>${stu.num}번</span>
+            <span style="font-size:11px; color:#94a3b8;">${orderBadge}</span>
+          </div>
+          <div style="font-size:11px; color:#cbd5e1;">${stu.absent ? '결석' : (stu.done ? '발표 완료' : '대기')}</div>
+          <div class="stu-actions">
+            <button type="button" class="mini-btn" onclick="toggleDone(${stu.num})">${stu.done ? '완료취소' : '발표완료'}</button>
+            <button type="button" class="mini-btn" onclick="toggleAbsent(${stu.num})">${stu.absent ? '출석' : '결석'}</button>
+          </div>
+        `;
+        grid.appendChild(div);
+      });
+    }
+
+    function toggleDone(num) {
+      if (!presenterUnlocked) return;
+      const stu = presentData.classes[activeClassKey]?.students?.find(s => s.num === num);
+      if (!stu) return;
+      stu.done = !stu.done;
+      presentData.updatedAt = Date.now();
+      renderPresenterUI();
+    }
+
+    function toggleAbsent(num) {
+      if (!presenterUnlocked) return;
+      const stu = presentData.classes[activeClassKey]?.students?.find(s => s.num === num);
+      if (!stu) return;
+      stu.absent = !stu.absent;
+      presentData.updatedAt = Date.now();
+      renderPresenterUI();
+    }
+
+    function shuffleClassOrder() {
+      if (!presenterUnlocked) return;
+      const cls = presentData.classes[activeClassKey];
+      if (!cls || !Array.isArray(cls.students)) return;
+      const activeList = cls.students.filter(s => !s.absent).map(s => s.num);
+      for (let i = activeList.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [activeList[i], activeList[j]] = [activeList[j], activeList[i]];
+      }
+      let idx = 0;
+      cls.students.forEach(s => {
+        if (s.absent) s.order = null;
+        else s.order = ++idx ? activeList.indexOf(s.num) + 1 : null;
+      });
+      cls.isShuffled = true;
+      presentData.updatedAt = Date.now();
+      renderPresenterUI();
+    }
+
+    function drawNextPresenter() {
+      if (!presenterUnlocked) return;
+      const cls = presentData.classes[activeClassKey];
+      if (!cls || !Array.isArray(cls.students)) return;
+      const candidates = cls.students.filter(s => !s.absent && !s.done);
+      if (!candidates.length) {
+        document.getElementById('pickedDisplay').textContent = '완료!';
+        return;
+      }
+      const chosen = candidates[Math.floor(Math.random() * candidates.length)];
+      lastPickedNum = chosen.num;
+      document.getElementById('pickedDisplay').textContent = chosen.num + '번';
+    }
+
+    function exportPresentJson() {
+      if (!presenterUnlocked) return;
+      const blob = new Blob([JSON.stringify(presentData, null, 2)], { type: 'application/json;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'AI세상탐색하기_발표기록_2026-12-03.json';
+      a.click();
+    }
+  </script>
+</body>
+</html>
