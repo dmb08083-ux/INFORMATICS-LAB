@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI 세상 탐색하기 - 반별 랜덤 발표 순서 추첨기</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Noto Sans KR', sans-serif;
+      background-color: #f1f5f9;
+      user-select: none;
+    }
+    .card-pop {
+      animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.85); opacity: 0.3; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .roulette-shake {
+      animation: shake 0.14s infinite;
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateY(0) scale(1.03); }
+      50% { transform: translateY(-4px) scale(1.03); }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col text-slate-900">
+
+  <!-- 최상단 헤더 -->
+  <header class="bg-slate-900 text-white px-5 py-4 shadow-md sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <button id="backHomeBtn" onclick="goHome()" class="hidden bg-slate-800 hover:bg-slate-700 text-white font-bold px-4 py-2 rounded-xl border border-slate-600 transition flex items-center gap-1.5 text-base md:text-lg">
+          ← 반 선택으로
+        </button>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="bg-indigo-500 text-white text-xs md:text-sm font-bold px-2.5 py-0.5 rounded-md">수행평가</span>
+            <h1 id="headerTitle" class="text-xl md:text-2xl font-black tracking-tight">AI 세상 탐색하기 · 발표 순서 추첨기</h1>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <!-- 저장 상태 표시 배지 -->
+        <span id="syncStatusBadge" class="text-xs md:text-sm font-bold bg-slate-800 text-emerald-300 border border-slate-700 px-3 py-2 rounded-xl">
+          ☁️ 구글 시트 연결됨
+        </span>
+
+        <!-- 구글 시트 연동 설정 버튼 -->
+        <button onclick="openSheetModal()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-3.5 py-2 rounded-xl text-sm md:text-base transition shadow">
+          ☁️ 구글 시트 연동
+        </button>
+
+        <!-- 파일 백업/복원 -->
+        <button onclick="exportJsonFile()" class="bg-slate-700 hover:bg-slate-600 text-white font-bold px-3 py-2 rounded-xl text-sm md:text-base transition" title="전체 기록을 파일로 저장">
+          📥 파일 백업
+        </button>
+        <label class="bg-slate-700 hover:bg-slate-600 text-white font-bold px-3 py-2 rounded-xl text-sm md:text-base transition cursor-pointer" title="백업 파일 불러오기">
+          📂 복원
+          <input type="file" accept=".json" onchange="importJsonFile(event)" class="hidden" />
+        </label>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== 1단계: 반 선택 & 인원 설정 화면 ==================== -->
+  <main id="homeView" class="flex-1 max-w-7xl w-full mx-auto px-4 md:px-6 py-8">
+    <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <h2 class="text-2xl md:text-3xl font-black text-slate-900">1단계: 수업할 반 선택 및 인원 확인</h2>
+        <p class="text-slate-600 font-medium text-base md:text-lg mt-1">각 반의 학생 수를 맞춘 뒤 <strong class="text-indigo-600">[입장하기]</strong>를 눌러 발표 순서를 정하세요.</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2.5">
+        <button onclick="downloadExcelTemplate()" class="bg-white hover:bg-slate-50 text-slate-800 font-bold px-4 py-2.5 rounded-xl border-2 border-slate-300 shadow-sm text-sm md:text-base transition">
+          📄 명단 엑셀 양식 받기
+        </button>
+        <label class="bg-indigo-600 hover:bg-indigo-500 text-white font-bold px-4 py-2.5 rounded-xl shadow-sm text-sm md:text-base transition cursor-pointer">
+          📊 엑셀 명단 일괄 업로드
+          <input type="file" accept=".xlsx,.xls,.csv" onchange="importExcelRoster(event)" class="hidden" />
+        </label>
+        <button id="manualPullBtn" onclick="pullFromGoogleSheet(true)" class="bg-white hover:bg-slate-50 text-slate-800 font-bold px-4 py-2.5 rounded-xl border-2 border-slate-300 shadow-sm text-sm md:text-base transition">
+          🔄 구글 시트에서 최신 기록 불러오기
+        </button>
+      </div>
+    </div>
+
+    <!-- 1반 ~ 9반 그리드 -->
+    <div id="classGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+      <!-- JS 렌더링 -->
+    </div>
+  </main>
+
+  <!-- ==================== 2단계: 반별 랜덤 발표 추첨 화면 ==================== -->
+  <main id="classView" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 md:px-6 py-6 flex flex-col gap-6">
+    
+    <!-- 상단 현재/다음 발표자 대형 전광판 -->
+    <section class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+      <div class="lg:col-span-2 bg-gradient-to-br from-indigo-600 via-blue-600 to-indigo-800 text-white rounded-3xl p-6 md:p-8 shadow-xl flex flex-col justify-between relative overflow-hidden">
+        <div class="flex items-center justify-between">
+          <span id="currentClassBadge" class="bg-white/20 backdrop-blur px-4 py-1.5 rounded-full text-lg md:text-xl font-black">
+            8반 · 현재 발표자
+          </span>
+          <span id="progressBadge" class="text-base md:text-lg font-bold text-indigo-100">
+            완료 0 / 28명
+          </span>
+        </div>
+
+        <div class="my-4 text-center">
+          <div id="spotlightNumber" class="text-7xl md:text-9xl font-black tracking-tight drop-shadow-md">
+            준비 완료
+          </div>
+          <p id="spotlightSub" class="text-indigo-100 text-lg md:text-2xl font-bold mt-2">
+            아래 버튼을 눌러 발표 순서를 정해주세요
+          </p>
+        </div>
+
+        <div class="flex flex-wrap justify-center gap-3 mt-2">
+          <button onclick="completeCurrentSpeaker()" id="completeCurrentBtn" class="hidden bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-black text-lg md:text-xl px-6 py-3 rounded-2xl shadow-lg transition active:scale-95">
+            ✅ 현재 발표자 완료 체크 & 다음으로
+          </button>
+        </div>
+      </div>
+
+      <!-- 다음 발표자 & 컨트롤 패널 -->
+      <div class="bg-white rounded-3xl p-6 shadow-md border border-slate-200 flex flex-col justify-between gap-4">
+        <div class="bg-slate-100 rounded-2xl p-4 text-center border border-slate-200">
+          <span class="text-sm md:text-base font-bold text-slate-500">다음 순서 대기자</span>
+          <div id="nextSpeakerDisplay" class="text-4xl md:text-5xl font-black text-slate-800 mt-1">
+            -
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-2.5">
+          <button onclick="shuffleAll()" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-black text-xl md:text-2xl py-4 rounded-2xl shadow-md transition active:scale-95">
+            🎲 전체 순서 한 번에 섞기
+          </button>
+          <button onclick="pickOneByOne()" id="pickOneBtn" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xl md:text-2xl py-4 rounded-2xl shadow-md transition active:scale-95">
+            🎯 한 명씩 뽑기 (룰렛)
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 도구 모음 바 -->
+    <section class="bg-white rounded-2xl px-5 py-3.5 shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="absentModeBtn" onclick="toggleAbsentMode()" class="bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold px-4 py-2.5 rounded-xl text-base md:text-lg transition border border-slate-300">
+          🚫 결석생 제외 선택: OFF
+        </button>
+        <button onclick="openNamesModal()" class="bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold px-4 py-2.5 rounded-xl text-base md:text-lg transition border border-slate-300">
+          📝 학생 이름 입력
+        </button>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button onclick="copyOrderText()" class="bg-sky-50 hover:bg-sky-100 text-sky-800 font-bold px-4 py-2.5 rounded-xl text-base md:text-lg transition border border-sky-200">
+          📋 발표 순서 복사
+        </button>
+        <button onclick="resetCurrentClass()" class="bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold px-4 py-2.5 rounded-xl text-base md:text-lg transition border border-rose-200">
+          🔄 이 반 초기화
+        </button>
+      </div>
+    </section>
+
+    <!-- 학생 발표 순서 카드 그리드 -->
+    <section>
+      <div class="flex items-center justify-between mb-3 px-1">
+        <h3 id="gridGuideText" class="text-lg md:text-xl font-black text-slate-700">
+          학생 카드를 클릭하면 [발표 완료] 표시가 전환됩니다.
+        </h3>
+      </div>
+      <div id="studentGrid" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-7 gap-3.5">
+        <!-- JS 렌더링 -->
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== 모달 1: 구글 시트 연동 설정 ==================== -->
+  <div id="sheetModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-xl w-full p-6 md:p-8 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-2xl font-black text-slate-900">☁️ 구글 스프레드시트 실시간 연동</h3>
+        <button onclick="closeSheetModal()" class="text-slate-400 hover:text-slate-700 text-2xl font-bold">✕</button>
+      </div>
+      <p class="text-slate-600 text-base leading-relaxed mb-4">
+        구글 Apps Script 웹 앱 URL이 기본 내장되어 있어 어느 기기에서나 자동 동기화됩니다. 다른 시트로 변경할 때만 수정하세요.
+      </p>
+      <label class="block text-sm font-bold text-slate-700 mb-1.5">Google Apps Script 웹 앱 URL</label>
+      <input id="sheetUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full border-2 border-slate-300 focus:border-indigo-500 rounded-xl px-4 py-3 text-base outline-none mb-4" />
+      
+      <div class="flex flex-wrap justify-between items-center gap-2">
+        <button onclick="resetToDefaultSheetUrl()" class="text-indigo-600 hover:underline font-bold text-sm">
+          기본 내장 URL로 복구
+        </button>
+        <div class="flex gap-2">
+          <button onclick="closeSheetModal()" class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold px-5 py-2.5 rounded-xl">취소</button>
+          <button onclick="saveGoogleSheetUrl()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-6 py-2.5 rounded-xl shadow">저장 및 동기화</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 모달 2: 학생 이름 명단 입력 ==================== -->
+  <div id="namesModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 md:p-8 shadow-2xl">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-2xl font-black text-slate-900">📝 학생 이름 입력 (선택사항)</h3>
+        <button onclick="closeNamesModal()" class="text-slate-400 hover:text-slate-700 text-2xl font-bold">✕</button>
+      </div>
+      <p class="text-slate-600 text-sm md:text-base mb-3">
+        1번부터 순서대로 한 줄에 한 명씩 이름을 붙여넣으세요. 비워두면 번호만 크게 표시됩니다.
+      </p>
+      <textarea id="namesTextarea" rows="8" placeholder="김민준&#10;이서연&#10;박도윤&#10;..." class="w-full border-2 border-slate-300 focus:border-indigo-500 rounded-xl p-3 text-base outline-none mb-4"></textarea>
+      <div class="flex justify-end gap-2">
+        <button onclick="closeNamesModal()" class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold px-5 py-2.5 rounded-xl">취소</button>
+        <button onclick="saveStudentNames()" class="bg-indigo-600 hover:bg-indigo-500 text-white font-bold px-6 py-2.5 rounded-xl">적용하기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 토스트 알림 -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 bg-slate-900 text-white font-bold px-6 py-3.5 rounded-2xl shadow-2xl text-base md:text-lg opacity-0 pointer-events-none transition-opacity duration-300 z-50">
+    알림 메시지
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'ai_world_presentation_v3';
+    const SHEET_URL_KEY = 'ai_world_sheet_url_v3';
+    const EMBEDDED_SHEET_URL = 'https://script.google.com/macros/s/AKfycbz2LfsYbiH7dlw1zDYb78_S4sZdyToVtg3uaYtuwWbfRvJcxPXwpC9HEA59XRiT7PBl/exec';
+
+    let appState = {
+      classes: {},
+      updatedAt: 0
+    };
+
+    let currentClassId = null;
+    let absentSelectMode = false;
+    let isRolling = false;
+
+    function getActiveSheetUrl() {
+      const custom = localStorage.getItem(SHEET_URL_KEY);
+      if (custom === 'DISABLED') return '';
+      return custom || EMBEDDED_SHEET_URL;
+    }
+
+    function createDefaultState() {
+      const classes = {};
+      for (let i = 1; i <= 9; i++) {
+        classes[i] = createDefaultClassData(i, 28);
+      }
+      return { classes, updatedAt: Date.now() };
+    }
+
+    function createDefaultClassData(classNum, count) {
+      const students = [];
+      for (let n = 1; n <= count; n++) {
+        students.push({
+          num: n,
+          name: '',
+          order: null,
+          done: false,
+          absent: false
+        });
+      }
+      return {
+        id: classNum,
+        name: `${classNum}반`,
+        count: count,
+        isShuffled: false,
+        students
+      };
+    }
+
+    async function init() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        try {
+          appState = JSON.parse(saved);
+        } catch (e) {
+          appState = createDefaultState();
+        }
+      } else {
+        appState = createDefaultState();
+      }
+
+      for (let i = 1; i <= 9; i++) {
+        if (!appState.classes[i]) {
+          appState.classes[i] = createDefaultClassData(i, 28);
+        }
+      }
+
+      renderHome();
+
+      const sheetUrl = getActiveSheetUrl();
+      if (sheetUrl) {
+        document.getElementById('manualPullBtn').classList.remove('hidden');
+        await pullFromGoogleSheet(false);
+      }
+    }
+
+    function saveState(skipCloud = false) {
+      appState.updatedAt = Date.now();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+
+      const sheetUrl = getActiveSheetUrl();
+      const badge = document.getElementById('syncStatusBadge');
+
+      if (!sheetUrl) {
+        badge.textContent = '💾 로컬 자동 저장됨 ✓';
+        badge.className = 'text-xs md:text-sm font-bold bg-slate-800 text-emerald-300 border border-slate-700 px-3 py-2 rounded-xl';
+        return;
+      }
+
+      if (!skipCloud) {
+        pushToGoogleSheet(sheetUrl);
+      }
+    }
+
+    async function pushToGoogleSheet(url) {
+      const badge = document.getElementById('syncStatusBadge');
+      badge.textContent = '⏳ 구글 시트 동기화 중...';
+      badge.className = 'text-xs md:text-sm font-bold bg-slate-800 text-amber-300 border border-slate-700 px-3 py-2 rounded-xl';
+      try {
+        await fetch(url, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(appState)
+        });
+        badge.textContent = '☁️ 구글 시트 동기화됨 ✓';
+        badge.className = 'text-xs md:text-sm font-bold bg-emerald-950 text-emerald-300 border border-emerald-700 px-3 py-2 rounded-xl';
+      } catch (err) {
+        badge.textContent = '⚠️ 시트 전송 오류 (로컬 저장됨)';
+        badge.className = 'text-xs md:text-sm font-bold bg-rose-950 text-rose-300 border border-rose-700 px-3 py-2 rounded-xl';
+      }
+    }
+
+    async function pullFromGoogleSheet(showAlert = true) {
+      const url = getActiveSheetUrl();
+      if (!url) return;
+      const badge = document.getElementById('syncStatusBadge');
+      badge.textContent = '🔄 시트 기록 확인 중...';
+      try {
+        const res = await fetch(url);
+        const data = await res.json();
+        if (data && data.classes) {
+          appState = data;
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+          if (currentClassId) {
+            renderClassView();
+          } else {
+            renderHome();
+          }
+          if (showAlert) showToast('구글 시트에서 최신 기록을 불러왔습니다!');
+        }
+        badge.textContent = '☁️ 구글 시트 동기화됨 ✓';
+        badge.className = 'text-xs md:text-sm font-bold bg-emerald-950 text-emerald-300 border border-emerald-700 px-3 py-2 rounded-xl';
+      } catch (e) {
+        badge.textContent = '☁️ 구글 시트 연결됨';
+        if (showAlert) showToast('구글 시트 불러오기에 실패했습니다. 인터넷 연결이나 배포 권한을 확인하세요.');
+      }
+    }
+
+    function renderHome() {
+      const grid = document.getElementById('classGrid');
+      grid.innerHTML = '';
+
+      for (let i = 1; i <= 9; i++) {
+        const cls = appState.classes[i];
+        const activeStudents = cls.students.filter(s => !s.absent);
+        const doneCount = activeStudents.filter(s => s.done).length;
+        const assignedCount = activeStudents.filter(s => s.order !== null).length;
+
+        let statusBadge = '<span class="bg-slate-100 text-slate-600 text-sm font-bold px-3 py-1 rounded-full">미진행</span>';
+        let cardBorder = 'border-slate-200';
+
+        if (activeStudents.length > 0 && doneCount === activeStudents.length) {
+          statusBadge = '<span class="bg-emerald-100 text-emerald-800 text-sm font-bold px-3 py-1 rounded-full">✅ 발표 완료</span>';
+          cardBorder = 'border-emerald-400';
+        } else if (doneCount > 0 || assignedCount > 0) {
+          statusBadge = `<span class="bg-indigo-100 text-indigo-800 text-sm font-bold px-3 py-1 rounded-full">진행 중 (${doneCount}/${activeStudents.length}명)</span>`;
+          cardBorder = 'border-indigo-400';
+        }
+
+        const card = document.createElement('div');
+        card.className = `bg-white rounded-3xl p-6 shadow-sm hover:shadow-md transition border-2 ${cardBorder} flex flex-col justify-between gap-5`;
+        card.innerHTML = `
+          <div class="flex items-center justify-between">
+            <h3 class="text-3xl font-black text-slate-900">${cls.name}</h3>
+            ${statusBadge}
+          </div>
+
+          <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200 flex items-center justify-between">
+            <span class="text-base font-bold text-slate-600">학생 인원</span>
+            <div class="flex items-center gap-2">
+              <button onclick="changeClassCount(${i}, -1)" class="w-10 h-10 rounded-xl bg-white hover:bg-slate-200 border border-slate-300 font-black text-xl flex items-center justify-center shadow-sm active:scale-95">-</button>
+              <input type="number" min="1" max="50" value="${cls.count}" onchange="setClassCount(${i}, this.value)" class="w-16 text-center font-black text-2xl bg-white border border-slate-300 rounded-xl py-1" />
+              <button onclick="changeClassCount(${i}, 1)" class="w-10 h-10 rounded-xl bg-white hover:bg-slate-200 border border-slate-300 font-black text-xl flex items-center justify-center shadow-sm active:scale-95">+</button>
+            </div>
+          </div>
+
+          <button onclick="enterClass(${i})" class="w-full bg-slate-900 hover:bg-indigo-600 text-white font-black text-xl py-4 rounded-2xl transition shadow active:scale-95">
+            ${cls.name} 입장하기 →
+          </button>
+        `;
+        grid.appendChild(card);
+      }
+    }
+
+    function changeClassCount(classId, delta) {
+      const cls = appState.classes[classId];
+      setClassCount(classId, cls.count + delta);
+    }
+
+    function setClassCount(classId, newVal) {
+      let count = parseInt(newVal, 10);
+      if (isNaN(count) || count < 1) count = 1;
+      if (count > 50) count = 50;
+
+      const cls = appState.classes[classId];
+      if (count === cls.count) return;
+
+      if (count > cls.students.length) {
+        for (let n = cls.students.length + 1; n <= count; n++) {
+          cls.students.push({
+            num: n,
+            name: '',
+            order: null,
+            done: false,
+            absent: false
+          });
+        }
+      } else {
+        cls.students = cls.students.slice(0, count);
+      }
+      cls.count = count;
+      saveState();
+      renderHome();
+    }
+
+    function enterClass(classId) {
+      currentClassId = classId;
+      absentSelectMode = false;
+      document.getElementById('homeView').classList.add('hidden');
+      document.getElementById('classView').classList.remove('hidden');
+      document.getElementById('backHomeBtn').classList.remove('hidden');
+      document.getElementById('headerTitle').textContent = `AI 세상 탐색하기 · ${appState.classes[classId].name}`;
+      renderClassView();
+    }
+
+    function goHome() {
+      currentClassId = null;
+      absentSelectMode = false;
+      document.getElementById('classView').classList.add('hidden');
+      document.getElementById('homeView').classList.remove('hidden');
+      document.getElementById('backHomeBtn').classList.add('hidden');
+      document.getElementById('headerTitle').textContent = 'AI 세상 탐색하기 · 발표 순서 추첨기';
+      renderHome();
+    }
+
+    function getCurrentClass() {
+      return appState.classes[currentClassId];
+    }
+
+    function formatStudentLabel(s) {
+      return s.name ? `${s.num}번 ${s.name}` : `${s.num}번`;
+    }
+
+    function renderClassView() {
+      const cls = getCurrentClass();
+      if (!cls) return;
+
+      document.getElementById('currentClassBadge').textContent = `${cls.name} · 현재 발표자`;
+
+      const activeStudents = cls.students.filter(s => !s.absent);
+      const doneCount = activeStudents.filter(s => s.done).length;
+      document.getElementById('progressBadge').textContent = `완료 ${doneCount} / ${activeStudents.length}명`;
+
+      const orderedStudents = activeStudents
+        .filter(s => s.order !== null)
+        .sort((a, b) => a.order - b.order);
+
+      const remainingSpeakers = orderedStudents.filter(s => !s.done);
+      const currentSpeaker = remainingSpeakers[0] || null;
+      const nextSpeaker = remainingSpeakers[1] || null;
+
+      const spotlightNum = document.getElementById('spotlightNumber');
+      const spotlightSub = document.getElementById('spotlightSub');
+      const completeBtn = document.getElementById('completeCurrentBtn');
+      const nextDisplay = document.getElementById('nextSpeakerDisplay');
+
+      if (!isRolling) {
+        const undoneCount = activeStudents.filter(s => !s.done).length;
+        if (undoneCount === 0 && activeStudents.length > 0) {
+          spotlightNum.textContent = '🎉 전원 발표 완료!';
+          spotlightSub.textContent = `${cls.name} 모든 학생의 발표가 끝났습니다`;
+          completeBtn.classList.add('hidden');
+          nextDisplay.textContent = '완료';
+        } else if (currentSpeaker) {
+          spotlightNum.textContent = formatStudentLabel(currentSpeaker);
+          spotlightSub.textContent = `발표 순서 ${currentSpeaker.order}번째 주자`;
+          completeBtn.classList.remove('hidden');
+          nextDisplay.textContent = nextSpeaker ? formatStudentLabel(nextSpeaker) : '다음 추첨 대기';
+        } else {
+          spotlightNum.textContent = doneCount > 0 ? '다음 추첨 대기' : '준비 완료';
+          spotlightSub.textContent = doneCount > 0
+            ? `${doneCount}명 발표 완료 · [한 명씩 뽑기]를 눌러 다음 발표자를 뽑으세요`
+            : '아래 버튼으로 전체 섞기 또는 한 명씩 뽑기를 시작하세요';
+          completeBtn.classList.add('hidden');
+          nextDisplay.textContent = `남은 인원 ${undoneCount}명`;
+        }
+      }
+
+      const absentBtn = document.getElementById('absentModeBtn');
+      const guideText = document.getElementById('gridGuideText');
+      if (absentSelectMode) {
+        absentBtn.textContent = '🚫 결석생 제외 선택: ON (완료하려면 클릭)';
+        absentBtn.className = 'bg-amber-500 text-slate-950 font-black px-4 py-2.5 rounded-xl text-base md:text-lg transition shadow';
+        guideText.textContent = '⚠️ 결석한 학생 카드를 눌러 제외하거나 다시 복구하세요.';
+      } else {
+        absentBtn.textContent = '🚫 결석생 제외 선택: OFF';
+        absentBtn.className = 'bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold px-4 py-2.5 rounded-xl text-base md:text-lg transition border border-slate-300';
+        guideText.textContent = '학생 카드를 클릭하면 [발표 완료] 표시가 전환됩니다.';
+      }
+
+      const displayList = [...cls.students].sort((a, b) => {
+        if (a.absent !== b.absent) return a.absent ? 1 : -1;
+        if (a.order !== null && b.order !== null) return a.order - b.order;
+        if (a.order !== null) return -1;
+        if (b.order !== null) return 1;
+        return a.num - b.num;
+      });
+
+      const grid = document.getElementById('studentGrid');
+      grid.innerHTML = '';
+
+      displayList.forEach(s => {
+        const isCurrent = currentSpeaker && currentSpeaker.num === s.num && !s.absent;
+        const card = document.createElement('button');
+
+        let styleClass = 'bg-white border-slate-200 text-slate-900 hover:border-indigo-400';
+        let badgeHtml = '<span class="text-xs font-bold text-slate-400">대기</span>';
+
+        if (s.absent) {
+          styleClass = 'bg-slate-200/70 border-slate-300 text-slate-400 opacity-60';
+          badgeHtml = '<span class="bg-slate-300 text-slate-600 text-xs font-black px-2 py-0.5 rounded-md">결석</span>';
+        } else if (s.done) {
+          styleClass = 'bg-emerald-50 border-emerald-400 text-emerald-900 opacity-75';
+          badgeHtml = `<span class="bg-emerald-600 text-white text-xs font-black px-2.5 py-0.5 rounded-md">${s.order ? s.order + '번 순서 · ' : ''}완료 ✓</span>`;
+        } else if (isCurrent) {
+          styleClass = 'bg-indigo-600 border-indigo-700 text-white ring-4 ring-indigo-300 scale-[1.03] shadow-lg';
+          badgeHtml = `<span class="bg-amber-400 text-slate-950 text-xs md:text-sm font-black px-2.5 py-0.5 rounded-md">★ ${s.order}번째 발표</span>`;
+        } else if (s.order !== null) {
+          styleClass = 'bg-white border-indigo-200 text-slate-900 hover:border-indigo-500 shadow-sm';
+          badgeHtml = `<span class="bg-indigo-100 text-indigo-800 text-xs md:text-sm font-black px-2.5 py-0.5 rounded-md">${s.order}번째</span>`;
+        }
+
+        card.className = `card-pop rounded-2xl p-4 border-2 transition flex flex-col items-center justify-center gap-1.5 min-h-[104px] ${styleClass}`;
+        card.onclick = () => handleStudentCardClick(s.num);
+
+        card.innerHTML = `
+          ${badgeHtml}
+          <div class="text-3xl md:text-4xl font-black tracking-tight ${s.done ? 'line-through' : ''}">
+            ${s.num}번
+          </div>
+          ${s.name ? `<div class="text-base md:text-lg font-bold truncate max-w-full ${isCurrent ? 'text-indigo-100' : 'text-slate-600'}">${s.name}</div>` : ''}
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function handleStudentCardClick(num) {
+      if (isRolling) return;
+      const cls = getCurrentClass();
+      const student = cls.students.find(s => s.num === num);
+      if (!student) return;
+
+      if (absentSelectMode) {
+        student.absent = !student.absent;
+        if (student.absent) {
+          student.order = null;
+          student.done = false;
+        }
+        resequenceOrders(cls);
+        saveState();
+        renderClassView();
+        return;
+      }
+
+      if (student.absent) {
+        showToast('결석 처리된 학생입니다. 결석생 제외 선택 모드에서 해제할 수 있습니다.');
+        return;
+      }
+
+      student.done = !student.done;
+      saveState();
+      renderClassView();
+    }
+
+    function resequenceOrders(cls) {
+      const ordered = cls.students
+        .filter(s => !s.absent && s.order !== null)
+        .sort((a, b) => a.order - b.order);
+      ordered.forEach((s, idx) => {
+        s.order = idx + 1;
+      });
+    }
+
+    function shuffleAll() {
+      if (isRolling) return;
+      const cls = getCurrentClass();
+      const active = cls.students.filter(s => !s.absent);
+      if (active.length === 0) {
+        showToast('참여 가능한 학생이 없습니다.');
+        return;
+      }
+
+      const hasProgress = active.some(s => s.done);
+      if (hasProgress && !confirm('이미 발표 완료 표시가 있습니다. 순서를 처음부터 다시 섞으시겠습니까?')) {
+        return;
+      }
+
+      const pool = [...active];
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+
+      cls.students.forEach(s => {
+        s.order = null;
+        s.done = false;
+      });
+
+      pool.forEach((s, idx) => {
+        s.order = idx + 1;
+      });
+
+      cls.isShuffled = true;
+      absentSelectMode = false;
+      saveState();
+      renderClassView();
+      showToast(`${cls.name} ${active.length}명의 발표 순서가 랜덤 배정되었습니다!`);
+    }
+
+    function pickOneByOne() {
+      if (isRolling) return;
+      const cls = getCurrentClass();
+
+      // 이미 전체 섞기 등으로 미완료 학생에게 순서가 일괄 배정된 상태라면 대기 순번을 비우고 새로 룰렛 추첨
+      const undoneWithOrder = cls.students.filter(s => !s.absent && !s.done && s.order !== null);
+      if (undoneWithOrder.length > 1) {
+        undoneWithOrder.forEach(s => { s.order = null; });
+        cls.isShuffled = false;
+      }
+
+      const candidates = cls.students.filter(s => !s.absent && !s.done && s.order === null);
+
+      if (candidates.length === 0) {
+        const currentUndone = cls.students.find(s => !s.absent && !s.done && s.order !== null);
+        if (currentUndone) {
+          showToast(`현재 뽑힌 [${formatStudentLabel(currentUndone)}] 학생의 발표 완료를 먼저 체크해주세요!`);
+        } else {
+          showToast('🎉 모든 학생의 발표가 완료되었습니다!');
+        }
+        return;
+      }
+
+      isRolling = true;
+      absentSelectMode = false;
+      const spotlightNum = document.getElementById('spotlightNumber');
+      const spotlightSub = document.getElementById('spotlightSub');
+      const completeBtn = document.getElementById('completeCurrentBtn');
+      completeBtn.classList.add('hidden');
+      spotlightNum.classList.add('roulette-shake');
+
+      const completedCount = cls.students.filter(s => !s.absent && s.done).length;
+      const nextOrderNum = completedCount + 1;
+      spotlightSub.textContent = `${nextOrderNum}번째 발표자를 추첨하고 있습니다...`;
+
+      let ticks = 0;
+      const maxTicks = 18;
+      const timer = setInterval(() => {
+        const randomPreview = candidates[Math.floor(Math.random() * candidates.length)];
+        spotlightNum.textContent = formatStudentLabel(randomPreview);
+        ticks++;
+
+        if (ticks >= maxTicks) {
+          clearInterval(timer);
+          const chosen = candidates[Math.floor(Math.random() * candidates.length)];
+          chosen.order = nextOrderNum;
+          isRolling = false;
+          spotlightNum.classList.remove('roulette-shake');
+          saveState();
+          renderClassView();
+          showToast(`🎯 ${nextOrderNum}번째 발표자: ${formatStudentLabel(chosen)}`);
+        }
+      }, 65);
+    }
+
+    function completeCurrentSpeaker() {
+      const cls = getCurrentClass();
+      const ordered = cls.students
+        .filter(s => !s.absent && s.order !== null && !s.done)
+        .sort((a, b) => a.order - b.order);
+
+      if (ordered.length > 0) {
+        ordered[0].done = true;
+        saveState();
+        renderClassView();
+      }
+    }
+
+    function toggleAbsentMode() {
+      absentSelectMode = !absentSelectMode;
+      renderClassView();
+    }
+
+    function resetCurrentClass() {
+      const cls = getCurrentClass();
+      if (!confirm(`${cls.name}의 발표 순서와 완료 기록을 모두 초기화할까요?`)) return;
+
+      cls.students.forEach(s => {
+        s.order = null;
+        s.done = false;
+        s.absent = false;
+      });
+      cls.isShuffled = false;
+      saveState();
+      renderClassView();
+      showToast(`${cls.name} 기록이 초기화되었습니다.`);
+    }
+
+    function copyOrderText() {
+      const cls = getCurrentClass();
+      const ordered = cls.students
+        .filter(s => !s.absent && s.order !== null)
+        .sort((a, b) => a.order - b.order);
+
+      if (ordered.length === 0) {
+        showToast('먼저 발표 순서를 추첨해주세요.');
+        return;
+      }
+
+      const lines = [`[AI 세상 탐색하기 - ${cls.name} 발표 순서]`];
+      ordered.forEach(s => {
+        lines.push(`${s.order}번: ${formatStudentLabel(s)}${s.done ? ' (완료)' : ''}`);
+      });
+
+      navigator.clipboard.writeText(lines.join('\n')).then(() => {
+        showToast('발표 순서가 클립보드에 복사되었습니다!');
+      });
+    }
+
+    function openSheetModal() {
+      document.getElementById('sheetUrlInput').value = getActiveSheetUrl();
+      document.getElementById('sheetModal').classList.remove('hidden');
+    }
+    function closeSheetModal() {
+      document.getElementById('sheetModal').classList.add('hidden');
+    }
+    async function saveGoogleSheetUrl() {
+      const url = document.getElementById('sheetUrlInput').value.trim();
+      if (!url) {
+        localStorage.setItem(SHEET_URL_KEY, 'DISABLED');
+        document.getElementById('manualPullBtn').classList.add('hidden');
+        closeSheetModal();
+        saveState(true);
+        showToast('구글 시트 연동이 해제되었습니다.');
+        return;
+      }
+      localStorage.setItem(SHEET_URL_KEY, url);
+      document.getElementById('manualPullBtn').classList.remove('hidden');
+      closeSheetModal();
+      await pullFromGoogleSheet(false);
+      saveState();
+      showToast('구글 스프레드시트 연동이 저장되었습니다!');
+    }
+    async function resetToDefaultSheetUrl() {
+      localStorage.removeItem(SHEET_URL_KEY);
+      document.getElementById('sheetUrlInput').value = EMBEDDED_SHEET_URL;
+      document.getElementById('manualPullBtn').classList.remove('hidden');
+      closeSheetModal();
+      await pullFromGoogleSheet(false);
+      saveState();
+      showToast('기본 내장 구글 시트 URL로 복구되었습니다!');
+    }
+
+    function openNamesModal() {
+      const cls = getCurrentClass();
+      document.getElementById('namesTextarea').value = cls.students.map(s => s.name).join('\n');
+      document.getElementById('namesModal').classList.remove('hidden');
+    }
+    function closeNamesModal() {
+      document.getElementById('namesModal').classList.add('hidden');
+    }
+    function saveStudentNames() {
+      const cls = getCurrentClass();
+      const lines = document.getElementById('namesTextarea').value.split('\n');
+      cls.students.forEach((s, idx) => {
+        s.name = (lines[idx] || '').trim();
+      });
+      saveState();
+      closeNamesModal();
+      renderClassView();
+      showToast('학생 이름이 적용되었습니다.');
+    }
+
+    function exportJsonFile() {
+      const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const today = new Date().toISOString().slice(0, 10);
+      a.href = url;
+      a.download = `AI세상탐색하기_발표기록_${today}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('전체 반 기록 백업 파일이 다운로드되었습니다.');
+    }
+
+    function importJsonFile(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (parsed && parsed.classes) {
+            appState = parsed;
+            saveState();
+            if (currentClassId) renderClassView();
+            else renderHome();
+            showToast('백업 파일에서 전체 반 기록을 복원했습니다!');
+          } else {
+            showToast('올바른 백업 파일 형식이 아닙니다.');
+          }
+        } catch (err) {
+          showToast('파일을 읽는 중 오류가 발생했습니다.');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    // ==================== 엑셀(XLSX) 양식 다운로드 & 명단 일괄 업로드 ====================
+    function downloadExcelTemplate() {
+      if (typeof XLSX === 'undefined') {
+        showToast('엑셀 라이브러리를 불러오는 중입니다. 인터넷 연결을 확인 후 다시 눌러주세요.');
+        return;
+      }
+      const wb = XLSX.utils.book_new();
+      const guideData = [
+        ['AI 세상 탐색하기 · 학기 초 1~9반 학생 명단 입력 양식'],
+        [''],
+        ['1. 하단의 [1반] ~ [9반] 시트 탭을 눌러 각 반 학생 이름을 입력하세요.'],
+        ['2. A열(번호)은 1번부터 순서대로 입력하고, B열(이름)에 학생 이름을 적습니다. (인원수가 다르면 행을 추가하거나 지우세요)'],
+        ['3. 저장한 엑셀 파일(.xlsx)을 추첨기 첫 화면의 [📊 엑셀 명단 일괄 업로드] 버튼으로 올리면 1~9반 인원과 이름이 자동 세팅됩니다.']
+      ];
+      const wsGuide = XLSX.utils.aoa_to_sheet(guideData);
+      wsGuide['!cols'] = [{ wch: 90 }];
+      XLSX.utils.book_append_sheet(wb, wsGuide, '사용안내');
+
+      for (let i = 1; i <= 9; i++) {
+        const cls = appState.classes[i];
+        const rows = [['번호', '이름']];
+        cls.students.forEach(s => {
+          rows.push([s.num, s.name || '']);
+        });
+        const ws = XLSX.utils.aoa_to_sheet(rows);
+        ws['!cols'] = [{ wch: 10 }, { wch: 22 }];
+        XLSX.utils.book_append_sheet(wb, ws, `${i}반`);
+      }
+
+      XLSX.writeFile(wb, '학생명단_입력양식_1~9반.xlsx');
+      showToast('1~9반 학생 명단 엑셀 양식이 다운로드되었습니다!');
+    }
+
+    function importExcelRoster(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      if (typeof XLSX === 'undefined') {
+        showToast('엑셀 처리 기능을 불러오지 못했습니다. 인터넷 연결을 확인하세요.');
+        event.target.value = '';
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const data = new Uint8Array(e.target.result);
+          const workbook = XLSX.read(data, { type: 'array' });
+          let updatedClasses = [];
+
+          for (let i = 1; i <= 9; i++) {
+            const sheetName = workbook.SheetNames.find(name => name.trim() === `${i}반` || name.trim() === `${i}`);
+            if (!sheetName) continue;
+
+            const ws = workbook.Sheets[sheetName];
+            const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+            if (rows.length <= 1) continue;
+
+            const startIdx = (String(rows[0][0]).includes('번호') || String(rows[0][1]).includes('이름')) ? 1 : 0;
+            const parsedStudents = [];
+
+            for (let r = startIdx; r < rows.length; r++) {
+              const rawNum = String(rows[r][0] ?? '').trim();
+              const rawName = String(rows[r][1] ?? '').trim();
+              if (!rawNum && !rawName) continue;
+
+              const num = parseInt(rawNum, 10) || (parsedStudents.length + 1);
+              parsedStudents.push({
+                num: num,
+                name: rawName,
+                order: null,
+                done: false,
+                absent: false
+              });
+            }
+
+            if (parsedStudents.length > 0) {
+              appState.classes[i].students = parsedStudents;
+              appState.classes[i].count = parsedStudents.length;
+              appState.classes[i].isShuffled = false;
+              updatedClasses.push(`${i}반(${parsedStudents.length}명)`);
+            }
+          }
+
+          if (updatedClasses.length === 0) {
+            showToast('엑셀 파일에서 [1반]~[9반] 시트 명단을 찾지 못했습니다. 양식을 확인해주세요.');
+          } else {
+            saveState();
+            renderHome();
+            showToast(`✅ 명단 반영 완료: ${updatedClasses.join(', ')}`);
+          }
+        } catch (err) {
+          showToast('엑셀 파일을 읽는 중 오류가 발생했습니다.');
+        }
+      };
+      reader.readAsArrayBuffer(file);
+      event.target.value = '';
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.remove('opacity-0');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.add('opacity-0');
+      }, 2800);
+    }
+
+    init();
+  </script>
+</body>
+</html>
