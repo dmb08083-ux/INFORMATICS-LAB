@@ -1,0 +1,1981 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <!-- 문자 인코딩 및 반응형 뷰포트 설정 -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mac으로 배우는 AI 윤리 — 함쌤의 정보 LAB</title>
+
+  <!-- Google Fonts 로드 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&family=Noto+Sans+KR:wght@400;500;700;800;900&family=Noto+Serif+KR:wght@500;700;900&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    /* =====================================================================
+       1. 에디토리얼 페이퍼 디자인 토큰 및 기본 스타일
+       ===================================================================== */
+    :root {
+      --bg: #f7f6f2;
+      --surface: #ffffff;
+      --surface-subtle: #f1efe9;
+      --ink: #141414;
+      --ink-sub: #4a4a4a;
+      --ink-muted: #8a8882;
+      --accent: #c84b31;
+      --accent-soft: rgba(200, 75, 49, 0.12);
+      --border: #dfddd7;
+      --border-strong: #c8c5bc;
+      --hl-color: #fde047;
+      --shadow-sm: 0 2px 10px rgba(20, 20, 20, 0.04);
+      --shadow-md: 0 12px 32px rgba(20, 20, 20, 0.08);
+      --font-sans: 'Noto Sans KR', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-serif: 'Noto Serif KR', Georgia, serif;
+      --font-mono: 'JetBrains Mono', monospace;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      line-height: 1.6;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    /* 노란 형광펜 밑줄 하이라이트 클래스 */
+    .hl {
+      background: linear-gradient(transparent 56%, var(--hl-color) 56%);
+      padding: 0 3px;
+      font-weight: 800;
+    }
+
+    /* =====================================================================
+       2. 상단 고정 헤더 (.site-header)
+       ===================================================================== */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 90;
+      background: rgba(247, 246, 242, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-inner {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 900;
+      font-size: 16px;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-mark {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--ink);
+      color: #ffffff;
+      padding: 4px 8px;
+      border-radius: 6px;
+      letter-spacing: 0.04em;
+    }
+
+    .course-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid rgba(200, 75, 49, 0.25);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .filter-group {
+      display: inline-flex;
+      align-items: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .filter-btn {
+      border: none;
+      background: transparent;
+      color: var(--ink-sub);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .filter-btn:hover {
+      color: var(--ink);
+      background: var(--surface-subtle);
+    }
+
+    .filter-btn.active {
+      background: var(--ink);
+      color: #ffffff;
+    }
+
+    .teacher-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 8px 13px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .teacher-btn:hover {
+      border-color: var(--ink);
+      background: var(--surface-subtle);
+    }
+
+    .teacher-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    /* =====================================================================
+       3. 메인 컨테이너 & 히어로 섹션 (.hero, .hero-card.dark)
+       ===================================================================== */
+    .page-container {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 36px 24px 88px;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1.25fr 0.95fr;
+      gap: 28px;
+      align-items: stretch;
+      margin-bottom: 48px;
+    }
+
+    .hero-main {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 36px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .hero-kicker {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: 0.05em;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+    }
+
+    .hero-title {
+      font-size: clamp(32px, 4.3vw, 48px);
+      font-weight: 900;
+      line-height: 1.18;
+      letter-spacing: -0.03em;
+      color: var(--ink);
+      margin-bottom: 14px;
+    }
+
+    .hero-desc {
+      font-size: 16px;
+      color: var(--ink-sub);
+      line-height: 1.7;
+      max-width: 58ch;
+    }
+
+    .hero-meta-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 18px;
+    }
+
+    .meta-pill {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink-sub);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      padding: 5px 11px;
+      border-radius: 8px;
+    }
+
+    .hero-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 14.5px;
+      font-weight: 800;
+      padding: 13px 20px;
+      border-radius: 12px;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    .btn-primary:hover {
+      background: #b23f27;
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface-subtle);
+      color: var(--ink);
+      font-size: 14px;
+      font-weight: 700;
+      padding: 12px 18px;
+      border-radius: 12px;
+      border: 1px solid var(--border-strong);
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-secondary:hover {
+      background: #e7e4dc;
+      border-color: var(--ink);
+    }
+
+    /* 다크 히어로 카드 (.hero-card.dark) */
+    .hero-card.dark {
+      background: #141414;
+      color: #f7f6f2;
+      border-radius: var(--radius-lg);
+      padding: 32px;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 20px;
+      border: 1px solid #262626;
+    }
+
+    .dark-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .dark-badge {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: #fde047;
+      background: rgba(253, 224, 71, 0.14);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .dark-session-tag {
+      font-size: 12px;
+      color: #b8b6b0;
+      font-weight: 600;
+    }
+
+    .dark-card-title {
+      font-size: 22px;
+      font-weight: 800;
+      line-height: 1.35;
+      color: #ffffff;
+      margin-bottom: 8px;
+    }
+
+    .dark-card-sub {
+      font-size: 14px;
+      color: #c7c5be;
+      line-height: 1.65;
+    }
+
+    .overview-list {
+      list-style: none;
+      display: grid;
+      gap: 10px;
+      padding-top: 16px;
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .overview-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      font-size: 13.5px;
+    }
+
+    .overview-label {
+      color: #9e9c96;
+      font-weight: 600;
+    }
+
+    .overview-val {
+      color: #ffffff;
+      font-weight: 700;
+      text-align: right;
+    }
+
+    /* =====================================================================
+       4. 차시 목록 섹션 & 카드 그리드 (#sessionGrid)
+       ===================================================================== */
+    .section-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .section-kicker {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      letter-spacing: 0.04em;
+      margin-bottom: 4px;
+    }
+
+    .section-title {
+      font-size: 26px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+    }
+
+    .section-count {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--ink-sub);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+    }
+
+    .session-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .session-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 24px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+      transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .session-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--border-strong);
+      box-shadow: var(--shadow-md);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .session-num {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-sub);
+      background: var(--surface-subtle);
+      padding: 4px 9px;
+      border-radius: 6px;
+    }
+
+    .status-badge {
+      font-size: 12px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .status-ready {
+      background: #e8f5ee;
+      color: #166534;
+      border: 1px solid #bbf7d0;
+    }
+
+    .status-soon {
+      background: var(--surface-subtle);
+      color: var(--ink-sub);
+      border: 1px solid var(--border);
+    }
+
+    .session-title {
+      font-size: 19px;
+      font-weight: 800;
+      line-height: 1.38;
+      letter-spacing: -0.015em;
+      color: var(--ink);
+      margin-bottom: 8px;
+    }
+
+    .session-desc {
+      font-size: 14px;
+      color: var(--ink-sub);
+      line-height: 1.6;
+    }
+
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .session-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .session-link:hover {
+      text-decoration: underline;
+    }
+
+    .session-link.is-soon {
+      color: var(--ink-muted);
+    }
+
+    /* 편집 모드 전용 차시 컨트롤 */
+    .card-edit-tools {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border-strong);
+    }
+
+    body.edit-mode .card-edit-tools {
+      display: flex;
+      flex-wrap: wrap;
+    }
+
+    .mini-tool-btn {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 7px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-subtle);
+      color: var(--ink);
+      cursor: pointer;
+    }
+
+    .mini-tool-btn:hover {
+      background: #e5e2da;
+    }
+
+    .mini-tool-btn.danger {
+      color: #991b1b;
+      border-color: #fecaca;
+      background: #fef2f2;
+    }
+
+    .add-session-wrap {
+      display: none;
+      margin-top: 20px;
+    }
+
+    body.edit-mode .add-session-wrap {
+      display: flex;
+      justify-content: flex-start;
+    }
+
+    /* =====================================================================
+       5. 푸터
+       ===================================================================== */
+    .site-footer {
+      max-width: 1160px;
+      margin: 48px auto 0;
+      padding: 20px 24px 36px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+
+    /* =====================================================================
+       6. 교사 모드 리치 텍스트 툴바 (#editToolbar) & 모달
+       ===================================================================== */
+    .edit-toolbar {
+      position: fixed;
+      left: 50%;
+      bottom: 20px;
+      transform: translateX(-50%);
+      z-index: 120;
+      display: none;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      max-width: calc(100vw - 24px);
+      background: #141414;
+      color: #ffffff;
+      border: 1px solid #333333;
+      border-radius: 16px;
+      padding: 10px 14px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.28);
+      font-size: 12.5px;
+    }
+
+    body.edit-mode .edit-toolbar {
+      display: flex;
+    }
+
+    .tb-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding-right: 8px;
+      border-right: 1px solid rgba(255, 255, 255, 0.16);
+    }
+
+    .tb-group:last-child {
+      border-right: none;
+      padding-right: 0;
+    }
+
+    .tb-btn {
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.08);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 9px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.14s ease;
+    }
+
+    .tb-btn:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .tb-btn.accent {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .tb-btn.accent:hover {
+      background: #b23f27;
+    }
+
+    .tb-select {
+      background: #242424;
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 8px;
+      padding: 5px 8px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .color-swatch {
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      border: 2px solid rgba(255, 255, 255, 0.5);
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .tb-color-input {
+      width: 24px;
+      height: 22px;
+      padding: 0;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    .stepper-label {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: #d4d2cc;
+      padding: 0 3px;
+    }
+
+    /* 모달 백드롭 & 다이얼로그 */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: rgba(20, 20, 20, 0.56);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-panel {
+      width: 100%;
+      max-width: 480px;
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .modal-title {
+      font-size: 18px;
+      font-weight: 900;
+    }
+
+    .modal-close {
+      border: none;
+      background: var(--surface-subtle);
+      color: var(--ink);
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .modal-desc {
+      font-size: 13.5px;
+      color: var(--ink-sub);
+      margin-bottom: 16px;
+      line-height: 1.6;
+    }
+
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .form-field label {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--ink-sub);
+    }
+
+    .form-input,
+    .form-select,
+    .form-textarea {
+      width: 100%;
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13.5px;
+    }
+
+    .form-textarea {
+      min-height: 76px;
+      resize: vertical;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 18px;
+      flex-wrap: wrap;
+    }
+
+    .status-toast {
+      position: fixed;
+      top: 76px;
+      right: 24px;
+      z-index: 250;
+      background: var(--ink);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 10px 16px;
+      border-radius: 10px;
+      box-shadow: var(--shadow-md);
+      opacity: 0;
+      transform: translateY(-8px);
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .status-toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* =====================================================================
+       7. 반응형 브레이크포인트
+       ===================================================================== */
+    @media (max-width: 960px) {
+      .hero {
+        grid-template-columns: 1fr;
+      }
+
+      .session-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .header-inner {
+        padding: 12px 16px;
+      }
+
+      .page-container {
+        padding: 24px 16px 110px;
+      }
+
+      .hero-main,
+      .hero-card.dark {
+        padding: 24px;
+      }
+
+      .session-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body data-course-id="mac-ai-ethics" data-page-key="mac_ai_main.html">
+
+  <!-- 상단 고정 헤더 -->
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand-group">
+        <a class="brand-link" href="./index.html" title="함쌤의 정보 LAB 메인 허브로 이동">
+          <span class="brand-mark">INFORMATICS-LAB</span>
+          <span>함쌤의 정보 LAB</span>
+        </a>
+        <span class="course-badge">Mac으로 배우는 AI 윤리</span>
+      </div>
+
+      <div class="header-controls">
+        <div class="filter-group" role="group" aria-label="차시 상태 필터">
+          <button type="button" class="filter-btn active" data-filter="all">전체</button>
+          <button type="button" class="filter-btn" data-filter="ready">준비됨</button>
+          <button type="button" class="filter-btn" data-filter="soon">준비 중</button>
+        </div>
+
+        <button type="button" id="teacherModeBtn" class="teacher-btn">
+          <span>🔒</span>
+          <span id="teacherModeLabel">교사 모드</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 메인 포털 콘텐츠 -->
+  <main class="page-container">
+
+    <!-- 히어로 영역 -->
+    <section class="hero" aria-label="과목 소개">
+      <div class="hero-main">
+        <div>
+          <div class="hero-kicker">MIDDLE SCHOOL GRADE 1 · AI ETHICS LAB</div>
+          <h1 class="hero-title editable">
+            <span class="hl">Mac</span>으로 배우는<br />
+            AI 윤리
+          </h1>
+          <p class="hero-desc editable">
+            맥북과 아이패드, 그리고 Swift Playgrounds를 활용해 인공지능의 판단 기준과 윤리적 딜레마를 탐구하는 중학교 1학년 정보 과목 포털입니다.
+          </p>
+
+          <div class="hero-meta-tags">
+            <span class="meta-pill">중학교 1학년 정보</span>
+            <span class="meta-pill">6~8차시 프로젝트</span>
+            <span class="meta-pill">MacBook + iPad</span>
+            <span class="meta-pill">Swift Playgrounds</span>
+          </div>
+        </div>
+
+        <div class="hero-actions">
+          <a class="btn-primary" href="./mac_ai_week1_2.html">
+            <span>▶ 02차시 수업 슬라이드 열기</span>
+          </a>
+          <a class="btn-secondary" href="#curriculumSection">
+            <span>차시 목록 보기</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- 현재 차시 요약 및 과목 개요 카드 -->
+      <aside class="hero-card dark" aria-label="현재 차시 및 과목 개요">
+        <div>
+          <div class="dark-card-top">
+            <span class="dark-badge">CURRENT SESSION · 02차시</span>
+            <span class="dark-session-tag">1주차 2교시 (45분)</span>
+          </div>
+
+          <h2 class="dark-card-title editable" style="margin-top: 14px;">
+            자율주행 딜레마와 모럴 머신 체험
+          </h2>
+          <p class="dark-card-sub editable">
+            자율주행차 딜레마 영상을 시청하고 2인 1조 맥북 공동 체험(2분 타이머·4개 시나리오·원 그래프)을 거친 뒤, 아이패드 그림과 맥북 글쓰기를 구글 슬라이드 보고서로 정리합니다.
+          </p>
+        </div>
+
+        <ul class="overview-list">
+          <li class="overview-item">
+            <span class="overview-label">수업 규모</span>
+            <span class="overview-val">6~8시간 (6차시 코어 모듈)</span>
+          </li>
+          <li class="overview-item">
+            <span class="overview-label">대상 학년</span>
+            <span class="overview-val">중학교 1학년 정보</span>
+          </li>
+          <li class="overview-item">
+            <span class="overview-label">활용 기기·도구</span>
+            <span class="overview-val">MacBook · iPad · Swift Playgrounds</span>
+          </li>
+        </ul>
+      </aside>
+    </section>
+
+    <!-- 차시 카드 목록 섹션 -->
+    <section id="curriculumSection" aria-label="차시별 수업 목록">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">COURSE SYLLABUS &amp; DECKS</div>
+          <h2 class="section-title editable">차시별 수업 안내</h2>
+        </div>
+        <span id="sessionCountBadge" class="section-count">총 6차시</span>
+      </div>
+
+      <div id="sessionGrid" class="session-grid"></div>
+
+      <div class="add-session-wrap">
+        <button type="button" id="addSessionBtn" class="btn-secondary">
+          <span>＋ 새 차시 추가</span>
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 하단 푸터 -->
+  <footer class="site-footer">
+    <div>함쌤의 정보 LAB (INFORMATICS-LAB) · Mac으로 배우는 AI 윤리</div>
+    <div>
+      <a href="./index.html" style="font-weight: 700; text-decoration: underline;">메인 허브로 돌아가기</a>
+    </div>
+  </footer>
+
+  <!-- 교사 모드 전용 리치 텍스트 및 과목 관리 툴바 (#editToolbar) -->
+  <div id="editToolbar" class="edit-toolbar" role="toolbar" aria-label="교사 모드 편집 도구">
+    <div class="tb-group">
+      <button type="button" class="tb-btn" data-cmd="bold" title="굵게"><strong>B</strong></button>
+      <button type="button" class="tb-btn" id="toggleHighlightBtn" title="형광펜 밑줄(.hl)">형광펜</button>
+      <select id="fontFamilySelect" class="tb-select" title="글꼴 변경">
+        <option value="">기본 서체</option>
+        <option value="'Noto Sans KR', 'Inter', sans-serif">고딕 (Noto Sans KR)</option>
+        <option value="'Noto Serif KR', Georgia, serif">명조 (Noto Serif KR)</option>
+        <option value="'JetBrains Mono', monospace">코드 (JetBrains Mono)</option>
+      </select>
+    </div>
+
+    <div class="tb-group" title="글자 색상">
+      <button type="button" class="color-swatch" style="background:#141414;" data-color="#141414" aria-label="잉크 블랙"></button>
+      <button type="button" class="color-swatch" style="background:#c84b31;" data-color="#c84b31" aria-label="테라코타 강조"></button>
+      <button type="button" class="color-swatch" style="background:#1d4ed8;" data-color="#1d4ed8" aria-label="블루"></button>
+      <button type="button" class="color-swatch" style="background:#15803d;" data-color="#15803d" aria-label="그린"></button>
+      <input type="color" id="customColorInput" class="tb-color-input" value="#c84b31" title="사용자 지정 색상" />
+    </div>
+
+    <div class="tb-group">
+      <button type="button" class="tb-btn" id="fontSizeDec" title="글자 크기 축소">A-</button>
+      <span id="fontSizeReadout" class="stepper-label">100%</span>
+      <button type="button" class="tb-btn" id="fontSizeInc" title="글자 크기 확대">A+</button>
+
+      <button type="button" class="tb-btn" id="lineHeightDec" title="행간 축소">↕-</button>
+      <span id="lineHeightReadout" class="stepper-label">1.6</span>
+      <button type="button" class="tb-btn" id="lineHeightInc" title="행간 확대">↕+</button>
+
+      <button type="button" class="tb-btn" id="letterSpacingDec" title="자간 축소">↔-</button>
+      <span id="letterSpacingReadout" class="stepper-label">0px</span>
+      <button type="button" class="tb-btn" id="letterSpacingInc" title="자간 확대">↔+</button>
+    </div>
+
+    <div class="tb-group">
+      <button type="button" class="tb-btn" id="openGhModalBtn" title="GitHub 연동 설정">⚙️ GitHub 연동 설정</button>
+      <button type="button" class="tb-btn accent" id="publishGhBtn" title="GitHub에 반영">GitHub 반영</button>
+      <button type="button" class="tb-btn" id="saveCleanHtmlBtn" title="클린 HTML 파일로 저장">💾 저장</button>
+      <button type="button" class="tb-btn" id="exitTeacherModeBtn" title="교사 모드 종료">종료</button>
+    </div>
+  </div>
+
+  <!-- 교사 패스코드 인증 모달 -->
+  <div id="authModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
+    <div class="modal-panel">
+      <div class="modal-head">
+        <h3 id="authModalTitle" class="modal-title">교사 모드 인증</h3>
+        <button type="button" class="modal-close" data-close-modal="authModal" aria-label="닫기">×</button>
+      </div>
+      <p class="modal-desc">
+        포털 본문과 차시 정보를 편집·저장하려면 교사 패스코드를 입력하세요. (기본값: <code>gounai</code>)
+      </p>
+      <form id="authForm">
+        <div class="form-field">
+          <label for="authCodeInput">교사 패스코드</label>
+          <input
+            type="password"
+            id="authCodeInput"
+            class="form-input"
+            placeholder="패스코드 입력"
+            autocomplete="off"
+            required
+          />
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-secondary" data-close-modal="authModal">취소</button>
+          <button type="submit" class="btn-primary">인증 및 편집 시작</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 차시 추가/수정 모달 -->
+  <div id="sessionModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="sessionModalTitle">
+    <div class="modal-panel">
+      <div class="modal-head">
+        <h3 id="sessionModalTitle" class="modal-title">차시 정보 편집</h3>
+        <button type="button" class="modal-close" data-close-modal="sessionModal" aria-label="닫기">×</button>
+      </div>
+      <form id="sessionForm">
+        <input type="hidden" id="sessionEditIndex" value="-1" />
+        <div class="form-field">
+          <label for="sessionCodeInput">차시 번호 (예: 01차시, 02차시)</label>
+          <input type="text" id="sessionCodeInput" class="form-input" required />
+        </div>
+        <div class="form-field">
+          <label for="sessionTitleInput">차시 제목</label>
+          <input type="text" id="sessionTitleInput" class="form-input" required />
+        </div>
+        <div class="form-field">
+          <label for="sessionStatusSelect">공개 상태</label>
+          <select id="sessionStatusSelect" class="form-select">
+            <option value="ready">준비됨 (ready)</option>
+            <option value="soon">준비 중 (soon)</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label for="sessionHrefInput">수업 슬라이드 경로 (href)</label>
+          <input type="text" id="sessionHrefInput" class="form-input" required />
+        </div>
+        <div class="form-field">
+          <label for="sessionSummaryInput">차시 설명</label>
+          <textarea id="sessionSummaryInput" class="form-textarea"></textarea>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-secondary" data-close-modal="sessionModal">취소</button>
+          <button type="submit" class="btn-primary">차시 반영</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- GitHub 연동 설정 모달 -->
+  <div id="ghModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="ghModalTitle">
+    <div class="modal-panel">
+      <div class="modal-head">
+        <h3 id="ghModalTitle" class="modal-title">⚙️ GitHub 연동 설정</h3>
+        <button type="button" class="modal-close" data-close-modal="ghModal" aria-label="닫기">×</button>
+      </div>
+      <p class="modal-desc">
+        저장소 정보와 Personal Access Token을 설정합니다. 토큰은 브라우저 탭의 <code>sessionStorage</code>에만 보관되며 저장 파일에는 남지 않습니다.
+      </p>
+      <form id="ghForm">
+        <div class="form-field">
+          <label for="ghOwnerInput">저장소 소유자 (Owner)</label>
+          <input type="text" id="ghOwnerInput" class="form-input" placeholder="예: goun-informatics" />
+        </div>
+        <div class="form-field">
+          <label for="ghRepoInput">저장소 이름 (Repo)</label>
+          <input type="text" id="ghRepoInput" class="form-input" placeholder="예: mac-ai-ethics-lab" />
+        </div>
+        <div class="form-field">
+          <label for="ghBranchInput">브랜치 (Branch)</label>
+          <input type="text" id="ghBranchInput" class="form-input" value="main" />
+        </div>
+        <div class="form-field">
+          <label for="ghPathInput">파일 경로 (Path)</label>
+          <input type="text" id="ghPathInput" class="form-input" value="mac_ai_main.html" />
+        </div>
+        <div class="form-field">
+          <label for="ghToken">GitHub Token (현재 세션 전용)</label>
+          <input type="password" id="ghToken" class="form-input" placeholder="ghp_..." autocomplete="off" />
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-secondary" data-close-modal="ghModal">닫기</button>
+          <button type="submit" class="btn-primary">설정 저장</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 알림 토스트 -->
+  <div id="statusToast" class="status-toast" role="status" aria-live="polite"></div>
+
+  <!-- 6~8시간 과목 차시 데이터 (JSON) -->
+  <script id="sessionsData" type="application/json">
+    [
+      {
+        "code": "01차시",
+        "status": "ready",
+        "title": "Mac 익히기 & AI 첫걸음",
+        "href": "./mac_ai_week1_1.html",
+        "summary": "맥북 기본 조작과 트랙패드·단축키를 익히고, 우리 주변의 인공지능과 윤리적 질문을 처음 마주합니다."
+      },
+      {
+        "code": "02차시",
+        "status": "ready",
+        "title": "자율주행 딜레마와 모럴 머신 체험",
+        "href": "./mac_ai_week1_2.html",
+        "summary": "자율주행 딜레마 영상과 2분 타이머 4개 시나리오 공동 체험, 원 그래프 확인 및 아이패드·맥북 구글 슬라이드 보고서 활동을 진행합니다."
+      },
+      {
+        "code": "03차시",
+        "status": "soon",
+        "title": "해결할 AI 윤리 문제 정하기",
+        "href": "./mac_ai_week2_1.html",
+        "summary": "일상과 학교 속 AI 윤리 사례를 탐색하고, 우리 팀이 직접 탐구하고 해결해 볼 구체적인 윤리 문제를 선정합니다."
+      },
+      {
+        "code": "04차시",
+        "status": "soon",
+        "title": "판단 기준과 알고리즘 구상",
+        "href": "./mac_ai_week2_2.html",
+        "summary": "선택한 윤리 문제의 이해관계자와 판단 기준을 정리하고, 조건·데이터 흐름을 담은 해결 알고리즘을 설계합니다."
+      },
+      {
+        "code": "05차시",
+        "status": "soon",
+        "title": "Swift Playgrounds 프로토타입 제작 (1)",
+        "href": "./mac_ai_week3_1.html",
+        "summary": "MacBook에서 Swift Playgrounds를 활용해 윤리적 판단 기준과 시뮬레이션 로직의 첫 번째 프로토타입을 구현합니다."
+      },
+      {
+        "code": "06차시",
+        "status": "soon",
+        "title": "Swift Playgrounds 프로토타입 제작 (2) & 발표",
+        "href": "./mac_ai_week3_2.html",
+        "summary": "프로토타입을 보완·검증한 뒤 해결 과정과 윤리적 근거를 공유하고, 6~8차시 프로젝트 전체를 성찰하며 마무리합니다."
+      }
+    ]
+  </script>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =====================================================================
+      // 상수 및 상태 관리
+      // =====================================================================
+      // 기본 교사 패스코드 'gounai'의 SHA-256 해시 (file:// 환경 대비 순수 JS 폴백 포함)
+      const TEACHER_PASSCODE_PLAIN = 'gounai';
+      const TEACHER_PASSCODE_SHA256 =
+        '8a6b5f5b3a6a91b33e70e81b68443d30764a17e64501770a72652a7076f435d2';
+
+      const SESSION_STORAGE_TOKEN_KEY = 'mac_ai_main_gh_token';
+      const LOCAL_GH_CONFIG_KEY = 'mac_ai_main_gh_config_v1';
+
+      let currentFilter = 'all';
+      let isTeacherMode = false;
+      let lastEditableTarget = null;
+      let scalePercent = 100;
+      let lineHeightVal = 1.6;
+      let letterSpacingPx = 0;
+
+      // =====================================================================
+      // DOM 참조
+      // =====================================================================
+      const sessionGrid = document.getElementById('sessionGrid');
+      const sessionCountBadge = document.getElementById('sessionCountBadge');
+      const sessionsDataEl = document.getElementById('sessionsData');
+      const filterButtons = document.querySelectorAll('.filter-btn');
+      const teacherModeBtn = document.getElementById('teacherModeBtn');
+      const teacherModeLabel = document.getElementById('teacherModeLabel');
+      const editToolbar = document.getElementById('editToolbar');
+      const statusToast = document.getElementById('statusToast');
+
+      // =====================================================================
+      // 유틸리티: 토스트 메시지 & HTML 이스케이프
+      // =====================================================================
+      function showToast(msg) {
+        if (!statusToast) return;
+        statusToast.textContent = msg;
+        statusToast.classList.add('show');
+        clearTimeout(showToast._timer);
+        showToast._timer = setTimeout(() => {
+          statusToast.classList.remove('show');
+        }, 2400);
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      // =====================================================================
+      // 유틸리티: SHA-256 해시 (crypto.subtle + file:// 순수 JS 폴백)
+      // =====================================================================
+      function pureJsSha256(ascii) {
+        function rightRotate(value, amount) {
+          return (value >>> amount) | (value << (32 - amount));
+        }
+        const mathPow = Math.pow;
+        const maxWord = mathPow(2, 32);
+        let result = '';
+        const words = [];
+        const asciiBitLength = ascii.length * 8;
+
+        let hash = (pureJsSha256._hash = pureJsSha256._hash || []);
+        const primeCounter = (pureJsSha256._primeCounter = pureJsSha256._primeCounter || []);
+        let isPrime = primeCounter.length === 0;
+
+        const isComposite = {};
+        for (let candidate = 2; primeCounter.length < 64; candidate++) {
+          if (!isComposite[candidate]) {
+            for (let i = 0; i < 313; i += candidate) {
+              isComposite[i] = candidate;
+            }
+            if (isPrime) {
+              hash[primeCounter.length] = (mathPow(candidate, 0.5) * maxWord) | 0;
+            }
+            primeCounter[primeCounter.length] = (mathPow(candidate, 1 / 3) * maxWord) | 0;
+          }
+        }
+
+        const utf8Bytes = new TextEncoder().encode(ascii);
+        const bitLen = utf8Bytes.length * 8;
+        const padded = new Uint8Array(((utf8Bytes.length + 8) >> 6 << 6) + 64);
+        padded.set(utf8Bytes);
+        padded[utf8Bytes.length] = 0x80;
+
+        const view = new DataView(padded.buffer);
+        const lastIdx = padded.length - 8;
+        view.setUint32(lastIdx, Math.floor(bitLen / maxWord), false);
+        view.setUint32(lastIdx + 4, bitLen >>> 0, false);
+
+        for (let offset = 0; offset < padded.length; offset += 64) {
+          const w = new Int32Array(64);
+          for (let j = 0; j < 16; j++) {
+            w[j] = view.getInt32(offset + j * 4, false);
+          }
+          for (let j = 16; j < 64; j++) {
+            const s0 = rightRotate(w[j - 15], 7) ^ rightRotate(w[j - 15], 18) ^ (w[j - 15] >>> 3);
+            const s1 = rightRotate(w[j - 2], 17) ^ rightRotate(w[j - 2], 19) ^ (w[j - 2] >>> 10);
+            w[j] = (w[j - 16] + s0 + w[j - 7] + s1) | 0;
+          }
+
+          let a = hash[0];
+          let b = hash[1];
+          let c = hash[2];
+          let d = hash[3];
+          let e = hash[4];
+          let f = hash[5];
+          let g = hash[6];
+          let h = hash[7];
+
+          for (let j = 0; j < 64; j++) {
+            const S1 = rightRotate(e, 6) ^ rightRotate(e, 11) ^ rightRotate(e, 25);
+            const ch = (e & f) ^ (~e & g);
+            const temp1 = (h + S1 + ch + primeCounter[j] + w[j]) | 0;
+            const S0 = rightRotate(a, 2) ^ rightRotate(a, 13) ^ rightRotate(a, 22);
+            const maj = (a & b) ^ (a & c) ^ (b & c);
+            const temp2 = (S0 + maj) | 0;
+
+            h = g;
+            g = f;
+            f = e;
+            e = (d + temp1) | 0;
+            d = c;
+            c = b;
+            b = a;
+            a = (temp1 + temp2) | 0;
+          }
+
+          hash[0] = (hash[0] + a) | 0;
+          hash[1] = (hash[1] + b) | 0;
+          hash[2] = (hash[2] + c) | 0;
+          hash[3] = (hash[3] + d) | 0;
+          hash[4] = (hash[4] + e) | 0;
+          hash[5] = (hash[5] + f) | 0;
+          hash[6] = (hash[6] + g) | 0;
+          hash[7] = (hash[7] + h) | 0;
+        }
+
+        for (let i = 0; i < 8; i++) {
+          result += (hash[i] >>> 0).toString(16).padStart(8, '0');
+        }
+        return result;
+      }
+
+      async function hashPasscode(text) {
+        if (window.crypto && window.crypto.subtle && window.isSecureContext) {
+          try {
+            const buf = new TextEncoder().encode(text);
+            const digest = await window.crypto.subtle.digest('SHA-256', buf);
+            return Array.from(new Uint8Array(digest))
+              .map((b) => b.toString(16).padStart(2, '0'))
+              .join('');
+          } catch (_) {
+            return pureJsSha256(text);
+          }
+        }
+        return pureJsSha256(text);
+      }
+
+      // =====================================================================
+      // 차시 데이터 읽기/쓰기 (#sessionsData)
+      // =====================================================================
+      function readSessions() {
+        if (!sessionsDataEl) return [];
+        try {
+          const parsed = JSON.parse(sessionsDataEl.textContent || '[]');
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (err) {
+          console.error('차시 JSON 파싱 실패:', err);
+          return [];
+        }
+      }
+
+      function writeSessions(list) {
+        if (!sessionsDataEl) return;
+        sessionsDataEl.textContent = '\n' + JSON.stringify(list, null, 2) + '\n  ';
+      }
+
+      // =====================================================================
+      // 차시 카드 렌더링 (#sessionGrid)
+      // =====================================================================
+      function renderSessions() {
+        const allSessions = readSessions();
+        const filtered = allSessions
+          .map((item, idx) => ({ item, idx }))
+          .filter(({ item }) => {
+            if (currentFilter === 'all') return true;
+            return item.status === currentFilter;
+          });
+
+        if (sessionCountBadge) {
+          sessionCountBadge.textContent = `표시 ${filtered.length} / 전체 ${allSessions.length}차시`;
+        }
+
+        if (!sessionGrid) return;
+
+        if (filtered.length === 0) {
+          sessionGrid.innerHTML = `
+            <div class="session-card" style="grid-column: 1 / -1; text-align: center;">
+              <p class="session-desc">선택한 상태에 해당하는 차시가 없습니다.</p>
+            </div>
+          `;
+          return;
+        }
+
+        sessionGrid.innerHTML = filtered
+          .map(({ item, idx }) => {
+            const isReady = item.status === 'ready';
+            const badgeClass = isReady ? 'status-badge status-ready' : 'status-badge status-soon';
+            const badgeText = isReady ? '준비됨' : '준비 중';
+            const linkClass = isReady ? 'session-link' : 'session-link is-soon';
+            const linkLabel = isReady ? '수업 슬라이드 열기 →' : '슬라이드 경로 확인 →';
+            const safeHref = escapeHtml(item.href || '#');
+
+            return `
+              <article class="session-card" data-session-index="${idx}">
+                <div>
+                  <div class="card-top">
+                    <span class="session-num">${escapeHtml(item.code || `${idx + 1}차시`)}</span>
+                    <span class="${badgeClass}">${badgeText}</span>
+                  </div>
+                  <h3 class="session-title editable">${escapeHtml(item.title || '')}</h3>
+                  <p class="session-desc editable">${escapeHtml(item.summary || '')}</p>
+                </div>
+
+                <div>
+                  <div class="card-footer">
+                    <a class="${linkClass}" href="${safeHref}">${linkLabel}</a>
+                    <span style="font-family: var(--font-mono); font-size: 11.5px; color: var(--ink-muted);">${safeHref}</span>
+                  </div>
+
+                  <div class="card-edit-tools">
+                    <button type="button" class="mini-tool-btn" data-action="edit-session" data-idx="${idx}">수정</button>
+                    <button type="button" class="mini-tool-btn" data-action="toggle-status" data-idx="${idx}">상태 전환</button>
+                    <button type="button" class="mini-tool-btn danger" data-action="delete-session" data-idx="${idx}">삭제</button>
+                  </div>
+                </div>
+              </article>
+            `;
+          })
+          .join('');
+
+        applyEditableState();
+      }
+
+      // =====================================================================
+      // 상태 필터 버튼 이벤트
+      // =====================================================================
+      filterButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          currentFilter = btn.getAttribute('data-filter') || 'all';
+          filterButtons.forEach((b) => b.classList.toggle('active', b === btn));
+          renderSessions();
+        });
+      });
+
+      // =====================================================================
+      // 교사 모드 전환 및 편집 상태 관리
+      // =====================================================================
+      function applyEditableState() {
+        const editables = document.querySelectorAll('.editable');
+        editables.forEach((el) => {
+          el.contentEditable = isTeacherMode ? 'true' : 'false';
+        });
+      }
+
+      function setTeacherMode(active) {
+        isTeacherMode = Boolean(active);
+        document.body.classList.toggle('edit-mode', isTeacherMode);
+        if (teacherModeBtn) {
+          teacherModeBtn.classList.toggle('active', isTeacherMode);
+        }
+        if (teacherModeLabel) {
+          teacherModeLabel.textContent = isTeacherMode ? '교사 모드 ON' : '교사 모드';
+        }
+        const iconSpan = teacherModeBtn ? teacherModeBtn.querySelector('span:first-child') : null;
+        if (iconSpan) {
+          iconSpan.textContent = isTeacherMode ? '🔓' : '🔒';
+        }
+        applyEditableState();
+        showToast(isTeacherMode ? '교사 편집 모드가 활성화되었습니다.' : '교사 모드를 종료했습니다.');
+      }
+
+      function openModal(id) {
+        const modal = document.getElementById(id);
+        if (modal) modal.classList.add('open');
+      }
+
+      function closeModal(id) {
+        const modal = document.getElementById(id);
+        if (modal) modal.classList.remove('open');
+      }
+
+      document.querySelectorAll('[data-close-modal]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          closeModal(btn.getAttribute('data-close-modal'));
+        });
+      });
+
+      document.querySelectorAll('.modal-backdrop').forEach((backdrop) => {
+        backdrop.addEventListener('click', (e) => {
+          if (e.target === backdrop) backdrop.classList.remove('open');
+        });
+      });
+
+      if (teacherModeBtn) {
+        teacherModeBtn.addEventListener('click', () => {
+          if (isTeacherMode) {
+            setTeacherMode(false);
+            return;
+          }
+          const codeInput = document.getElementById('authCodeInput');
+          if (codeInput) codeInput.value = '';
+          openModal('authModal');
+          setTimeout(() => codeInput && codeInput.focus(), 50);
+        });
+      }
+
+      const exitTeacherModeBtn = document.getElementById('exitTeacherModeBtn');
+      if (exitTeacherModeBtn) {
+        exitTeacherModeBtn.addEventListener('click', () => setTeacherMode(false));
+      }
+
+      const authForm = document.getElementById('authForm');
+      if (authForm) {
+        authForm.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const codeInput = document.getElementById('authCodeInput');
+          const raw = (codeInput ? codeInput.value : '').trim();
+          const digest = await hashPasscode(raw);
+          if (raw === TEACHER_PASSCODE_PLAIN || digest === TEACHER_PASSCODE_SHA256) {
+            if (codeInput) codeInput.value = '';
+            closeModal('authModal');
+            setTeacherMode(true);
+          } else {
+            showToast('패스코드가 올바르지 않습니다.');
+          }
+        });
+      }
+
+      // 마지막 포커스된 편집 요소 추적
+      document.addEventListener('focusin', (e) => {
+        const target = e.target && e.target.closest ? e.target.closest('.editable') : null;
+        if (target) {
+          lastEditableTarget = target;
+        }
+      });
+
+      // =====================================================================
+      // 리치 텍스트 서식 · 형광펜 · 폰트 · 색상 · 스테퍼 컨트롤
+      // =====================================================================
+      function focusEditableFallback() {
+        if (lastEditableTarget && document.body.contains(lastEditableTarget)) {
+          lastEditableTarget.focus();
+          return lastEditableTarget;
+        }
+        const firstEditable = document.querySelector('.hero-title.editable') || document.querySelector('.editable');
+        if (firstEditable) {
+          firstEditable.focus();
+          lastEditableTarget = firstEditable;
+        }
+        return firstEditable;
+      }
+
+      document.querySelectorAll('#editToolbar [data-cmd]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          focusEditableFallback();
+          const cmd = btn.getAttribute('data-cmd');
+          document.execCommand(cmd, false, null);
+        });
+      });
+
+      const toggleHighlightBtn = document.getElementById('toggleHighlightBtn');
+      if (toggleHighlightBtn) {
+        toggleHighlightBtn.addEventListener('click', () => {
+          const sel = window.getSelection();
+          if (!sel || sel.rangeCount === 0 || sel.isCollapsed) {
+            const el = focusEditableFallback();
+            if (el) {
+              el.classList.toggle('hl');
+              showToast('선택 영역의 형광펜 스타일을 전환했습니다.');
+            }
+            return;
+          }
+          const range = sel.getRangeAt(0);
+          const parentHl =
+            range.commonAncestorContainer.nodeType === 1
+              ? range.commonAncestorContainer.closest('.hl')
+              : range.commonAncestorContainer.parentElement &&
+                range.commonAncestorContainer.parentElement.closest('.hl');
+
+          if (parentHl) {
+            const frag = document.createDocumentFragment();
+            while (parentHl.firstChild) frag.appendChild(parentHl.firstChild);
+            parentHl.parentNode.replaceChild(frag, parentHl);
+          } else {
+            const span = document.createElement('span');
+            span.className = 'hl';
+            try {
+              range.surroundContents(span);
+            } catch (_) {
+              span.textContent = sel.toString();
+              range.deleteContents();
+              range.insertNode(span);
+            }
+          }
+          sel.removeAllRanges();
+        });
+      }
+
+      const fontFamilySelect = document.getElementById('fontFamilySelect');
+      if (fontFamilySelect) {
+        fontFamilySelect.addEventListener('change', () => {
+          const target = focusEditableFallback();
+          if (target) {
+            target.style.fontFamily = fontFamilySelect.value;
+          }
+        });
+      }
+
+      function applyTextColor(hexColor) {
+        const target = focusEditableFallback();
+        const sel = window.getSelection();
+        if (sel && sel.rangeCount > 0 && !sel.isCollapsed) {
+          document.execCommand('foreColor', false, hexColor);
+        } else if (target) {
+          target.style.color = hexColor;
+        }
+      }
+
+      document.querySelectorAll('#editToolbar .color-swatch').forEach((swatch) => {
+        swatch.addEventListener('click', () => {
+          const hex = swatch.getAttribute('data-color');
+          if (hex) applyTextColor(hex);
+        });
+      });
+
+      const customColorInput = document.getElementById('customColorInput');
+      if (customColorInput) {
+        customColorInput.addEventListener('input', () => {
+          applyTextColor(customColorInput.value);
+        });
+      }
+
+      const fontSizeDec = document.getElementById('fontSizeDec');
+      const fontSizeInc = document.getElementById('fontSizeInc');
+      const fontSizeReadout = document.getElementById('fontSizeReadout');
+
+      function updateScale(delta) {
+        scalePercent = Math.min(140, Math.max(80, scalePercent + delta));
+        if (fontSizeReadout) fontSizeReadout.textContent = `${scalePercent}%`;
+        const target = focusEditableFallback();
+        if (target) {
+          target.style.fontSize = `${(scalePercent / 100).toFixed(2)}em`;
+        }
+      }
+      if (fontSizeDec) fontSizeDec.addEventListener('click', () => updateScale(-5));
+      if (fontSizeInc) fontSizeInc.addEventListener('click', () => updateScale(5));
+
+      const lineHeightDec = document.getElementById('lineHeightDec');
+      const lineHeightInc = document.getElementById('lineHeightInc');
+      const lineHeightReadout = document.getElementById('lineHeightReadout');
+
+      function updateLineHeight(delta) {
+        lineHeightVal = Math.min(2.4, Math.max(1.1, Number((lineHeightVal + delta).toFixed(1))));
+        if (lineHeightReadout) lineHeightReadout.textContent = lineHeightVal.toFixed(1);
+        const target = focusEditableFallback();
+        if (target) {
+          target.style.lineHeight = String(lineHeightVal);
+        }
+      }
+      if (lineHeightDec) lineHeightDec.addEventListener('click', () => updateLineHeight(-0.1));
+      if (lineHeightInc) lineHeightInc.addEventListener('click', () => updateLineHeight(0.1));
+
+      const letterSpacingDec = document.getElementById('letterSpacingDec');
+      const letterSpacingInc = document.getElementById('letterSpacingInc');
+      const letterSpacingReadout = document.getElementById('letterSpacingReadout');
+
+      function updateLetterSpacing(delta) {
+        letterSpacingPx = Math.min(6, Math.max(-2, Number((letterSpacingPx + delta).toFixed(1))));
+        if (letterSpacingReadout) letterSpacingReadout.textContent = `${letterSpacingPx}px`;
+        const target = focusEditableFallback();
+        if (target) {
+          target.style.letterSpacing = `${letterSpacingPx}px`;
+        }
+      }
+      if (letterSpacingDec) letterSpacingDec.addEventListener('click', () => updateLetterSpacing(-0.5));
+      if (letterSpacingInc) letterSpacingInc.addEventListener('click', () => updateLetterSpacing(0.5));
+
+      // =====================================================================
+      // 차시 추가 / 수정 / 상태 전환 / 삭제
+      // =====================================================================
+      const sessionForm = document.getElementById('sessionForm');
+      const sessionEditIndexInput = document.getElementById('sessionEditIndex');
+      const sessionCodeInput = document.getElementById('sessionCodeInput');
+      const sessionTitleInput = document.getElementById('sessionTitleInput');
+      const sessionStatusSelect = document.getElementById('sessionStatusSelect');
+      const sessionHrefInput = document.getElementById('sessionHrefInput');
+      const sessionSummaryInput = document.getElementById('sessionSummaryInput');
+
+      function openSessionModal(mode, index) {
+        const list = readSessions();
+        if (mode === 'edit' && typeof list[index] === 'object') {
+          const item = list[index];
+          document.getElementById('sessionModalTitle').textContent = `${item.code || '차시'} 수정`;
+          sessionEditIndexInput.value = String(index);
+          sessionCodeInput.value = item.code || '';
+          sessionTitleInput.value = item.title || '';
+          sessionStatusSelect.value = item.status === 'ready' ? 'ready' : 'soon';
+          sessionHrefInput.value = item.href || './mac_ai_week1_2.html';
+          sessionSummaryInput.value = item.summary || '';
+        } else {
+          const nextNum = String(list.length + 1).padStart(2, '0');
+          document.getElementById('sessionModalTitle').textContent = '새 차시 추가';
+          sessionEditIndexInput.value = '-1';
+          sessionCodeInput.value = `${nextNum}차시`;
+          sessionTitleInput.value = '';
+          sessionStatusSelect.value = 'soon';
+          sessionHrefInput.value = `./mac_ai_week${Math.ceil((list.length + 1) / 2)}_${((list.length) % 2) + 1}.html`;
+          sessionSummaryInput.value = '';
+        }
+        openModal('sessionModal');
+      }
+
+      const addSessionBtn = document.getElementById('addSessionBtn');
+      if (addSessionBtn) {
+        addSessionBtn.addEventListener('click', () => openSessionModal('add', -1));
+      }
+
+      if (sessionGrid) {
+        sessionGrid.addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-action]');
+          if (!btn || !isTeacherMode) return;
+          const action = btn.getAttribute('data-action');
+          const idx = Number(btn.getAttribute('data-idx'));
+          const list = readSessions();
+          if (Number.isNaN(idx) || !list[idx]) return;
+
+          if (action === 'edit-session') {
+            openSessionModal('edit', idx);
+          } else if (action === 'toggle-status') {
+            list[idx].status = list[idx].status === 'ready' ? 'soon' : 'ready';
+            writeSessions(list);
+            renderSessions();
+            showToast(`${list[idx].code} 상태가 '${list[idx].status === 'ready' ? '준비됨' : '준비 중'}'(으)로 변경되었습니다.`);
+          } else if (action === 'delete-session') {
+            const removed = list.splice(idx, 1);
+            writeSessions(list);
+            renderSessions();
+            showToast(`${removed[0] && removed[0].code ? removed[0].code : '차시'}가 삭제되었습니다.`);
+          }
+        });
+      }
+
+      if (sessionForm) {
+        sessionForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const list = readSessions();
+          const idx = Number(sessionEditIndexInput.value);
+          const payload = {
+            code: sessionCodeInput.value.trim(),
+            status: sessionStatusSelect.value === 'ready' ? 'ready' : 'soon',
+            title: sessionTitleInput.value.trim(),
+            href: sessionHrefInput.value.trim() || './mac_ai_week1_2.html',
+            summary: sessionSummaryInput.value.trim()
+          };
+
+          if (idx >= 0 && list[idx]) {
+            list[idx] = payload;
+            showToast(`${payload.code} 정보가 수정되었습니다.`);
+          } else {
+            list.push(payload);
+            showToast(`${payload.code} 차시가 추가되었습니다.`);
+          }
+
+          writeSessions(list);
+          renderSessions();
+          closeModal('sessionModal');
+        });
+      }
+
+      // =====================================================================
+      // 인라인 편집 내용과 #sessionsData 동기화
+      // =====================================================================
+      function syncInlineCardEditsToData() {
+        const list = readSessions();
+        const cards = sessionGrid ? sessionGrid.querySelectorAll('.session-card[data-session-index]') : [];
+        cards.forEach((card) => {
+          const idx = Number(card.getAttribute('data-session-index'));
+          if (!Number.isNaN(idx) && list[idx]) {
+            const titleEl = card.querySelector('.session-title');
+            const descEl = card.querySelector('.session-desc');
+            if (titleEl) list[idx].title = titleEl.textContent.trim();
+            if (descEl) list[idx].summary = descEl.textContent.trim();
+          }
+        });
+        writeSessions(list);
+      }
+
+      // =====================================================================
+      // 클린 HTML 생성 (buildCleanHTML) — #ghToken 및 #authCodeInput 초기화
+      // =====================================================================
+      function buildCleanHTML() {
+        syncInlineCardEditsToData();
+
+        const clone = document.documentElement.cloneNode(true);
+        const cloneBody = clone.querySelector('body');
+        if (cloneBody) {
+          cloneBody.classList.remove('edit-mode');
+        }
+
+        clone.querySelectorAll('[contenteditable]').forEach((el) => {
+          el.removeAttribute('contenteditable');
+        });
+
+        // 민감 입력 필드 값 제거
+        const ghTokenField = clone.querySelector('#ghToken');
+        if (ghTokenField) {
+          ghTokenField.value = '';
+          ghTokenField.removeAttribute('value');
+        }
+
+        const authCodeField = clone.querySelector('#authCodeInput');
+        if (authCodeField) {
+          authCodeField.value = '';
+          authCodeField.removeAttribute('value');
+        }
+
+        const toastEl = clone.querySelector('#statusToast');
+        if (toastEl) {
+          toastEl.classList.remove('show');
+        }
+
+        clone.querySelectorAll('.modal-backdrop').forEach((m) => {
+          m.classList.remove('open');
+        });
+
+        return '<!DOCTYPE html>\n' + clone.outerHTML;
+      }
+
+      const saveCleanHtmlBtn = document.getElementById('saveCleanHtmlBtn');
+      if (saveCleanHtmlBtn) {
+        saveCleanHtmlBtn.addEventListener('click', () => {
+          const htmlText = buildCleanHTML();
+          const blob = new Blob([htmlText], { type: 'text/html;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'mac_ai_main.html';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          showToast('클린 mac_ai_main.html 파일을 저장했습니다.');
+        });
+      }
+
+      // =====================================================================
+      // GitHub 연동 설정 (sessionStorage 토큰 보관) & GitHub 반영
+      // =====================================================================
+      function loadGhConfig() {
+        let saved = {};
+        try {
+          saved = JSON.parse(localStorage.getItem(LOCAL_GH_CONFIG_KEY) || '{}');
+        } catch (_) {
+          saved = {};
+        }
+        return {
+          owner: saved.owner || '',
+          repo: saved.repo || '',
+          branch: saved.branch || 'main',
+          path: saved.path || 'mac_ai_main.html',
+          token: sessionStorage.getItem(SESSION_STORAGE_TOKEN_KEY) || ''
+        };
+      }
+
+      const openGhModalBtn = document.getElementById('openGhModalBtn');
+      if (openGhModalBtn) {
+        openGhModalBtn.addEventListener('click', () => {
+          const cfg = loadGhConfig();
+          document.getElementById('ghOwnerInput').value = cfg.owner;
+          document.getElementById('ghRepoInput').value = cfg.repo;
+          document.getElementById('ghBranchInput').value = cfg.branch;
+          document.getElementById('ghPathInput').value = cfg.path;
+          document.getElementById('ghToken').value = cfg.token;
+          openModal('ghModal');
+        });
+      }
+
+      const ghForm = document.getElementById('ghForm');
+      if (ghForm) {
+        ghForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const owner = document.getElementById('ghOwnerInput').value.trim();
+          const repo = document.getElementById('ghRepoInput').value.trim();
+          const branch = document.getElementById('ghBranchInput').value.trim() || 'main';
+          const path = document.getElementById('ghPathInput').value.trim() || 'mac_ai_main.html';
+          const token = document.getElementById('ghToken').value.trim();
+
+          localStorage.setItem(
+            LOCAL_GH_CONFIG_KEY,
+            JSON.stringify({ owner, repo, branch, path })
+          );
+
+          if (token) {
+            sessionStorage.setItem(SESSION_STORAGE_TOKEN_KEY, token);
+          } else {
+            sessionStorage.removeItem(SESSION_STORAGE_TOKEN_KEY);
+          }
+
+          closeModal('ghModal');
+          showToast('GitHub 연동 설정이 저장되었습니다. (토큰은 현재 세션에만 보관)');
+        });
+      }
+
+      function encodeUtf8Base64(str) {
+        const bytes = new TextEncoder().encode(str);
+        let bin = '';
+        for (let i = 0; i < bytes.length; i++) {
+          bin += String.fromCharCode(bytes[i]);
+        }
+        return btoa(bin);
+      }
+
+      const publishGhBtn = document.getElementById('publishGhBtn');
+      if (publishGhBtn) {
+        publishGhBtn.addEventListener('click', async () => {
+          const cfg = loadGhConfig();
+          if (!cfg.owner || !cfg.repo || !cfg.token) {
+            showToast('먼저 ⚙️ GitHub 연동 설정에서 저장소와 토큰을 입력하세요.');
+            openModal('ghModal');
+            return;
+          }
+
+          try {
+            showToast('GitHub 저장소에 반영 중입니다...');
+            const apiBase = `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/contents/${cfg.path.replace(/^\/+/, '')}`;
+            const headers = {
+              Authorization: `Bearer ${cfg.token}`,
+              Accept: 'application/vnd.github+json',
+              'Content-Type': 'application/json'
+            };
+
+            let sha = undefined;
+            const getRes = await fetch(`${apiBase}?ref=${encodeURIComponent(cfg.branch)}`, { headers });
+            if (getRes.ok) {
+              const existing = await getRes.json();
+              if (existing && existing.sha) sha = existing.sha;
+            }
+
+            const cleanContent = buildCleanHTML();
+            const putBody = {
+              message: `Update ${cfg.path} from 함쌤의 정보 LAB 포털`,
+              content: encodeUtf8Base64(cleanContent),
+              branch: cfg.branch
+            };
+            if (sha) putBody.sha = sha;
+
+            const putRes = await fetch(apiBase, {
+              method: 'PUT',
+              headers,
+              body: JSON.stringify(putBody)
+            });
+
+            if (!putRes.ok) {
+              const errData = await putRes.json().catch(() => ({}));
+              throw new Error(errData.message || `HTTP ${putRes.status}`);
+            }
+
+            showToast('GitHub 반영이 완료되었습니다!');
+          } catch (err) {
+            console.error('GitHub 반영 오류:', err);
+            showToast(`GitHub 반영 실패: ${err.message}`);
+          }
+        });
+      }
+
+      // =====================================================================
+      // 초기 렌더링
+      // =====================================================================
+      renderSessions();
+    })();
+  </script>
+</body>
+</html>
