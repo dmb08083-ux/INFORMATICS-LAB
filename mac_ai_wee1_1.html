@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mac 조작 기초 1차시 교안 — 함쌤의 정보 LAB</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&family=Noto+Sans+KR:wght@400;500;700;800;900&family=Noto+Serif+KR:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./deck-common.css" />
+  <style>
+    /* 교실 가독성 및 공간 활용 확장 */
+    .slide .content-center {
+      width: 100%;
+      max-width: 1240px;
+      margin: 0 auto;
+      gap: 24px;
+    }
+    .slide .slide-top-title {
+      font-size: clamp(28px, 2.8vw, 40px);
+      margin-bottom: 14px;
+    }
+    .slide .center-subtitle {
+      font-size: clamp(21px, 2.1vw, 28px);
+      line-height: 1.52;
+      max-width: 1120px;
+      margin: 0 auto;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .role-big-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 28px;
+      width: 100%;
+    }
+    .role-big-card {
+      background: #ffffff;
+      border: 2px solid var(--ink);
+      border-radius: 20px;
+      padding: 34px 32px;
+      min-height: 290px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 14px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.05);
+      text-align: left;
+    }
+    .role-big-card.dark {
+      background: #141414;
+      color: #ffffff;
+      border-color: #141414;
+    }
+    .role-big-icon {
+      font-size: 48px;
+      line-height: 1;
+    }
+    .role-big-title {
+      font-size: clamp(25px, 2.4vw, 34px);
+      font-weight: 900;
+      letter-spacing: -0.02em;
+    }
+    .role-big-desc {
+      font-size: clamp(20px, 1.9vw, 26px);
+      line-height: 1.55;
+      font-weight: 600;
+      color: var(--ink-sub);
+      word-break: keep-all;
+    }
+    .role-big-card.dark .role-big-desc {
+      color: #e5e5e5;
+    }
+
+    /* 흐름 원형 노드 확대 */
+    .slide .circle-flow {
+      gap: 20px;
+      width: 100%;
+      padding: 10px 0;
+    }
+    .slide .flow-node {
+      min-height: 240px;
+      padding: 20px 14px;
+      gap: 10px;
+    }
+    .slide .flow-circle {
+      width: 66px;
+      height: 66px;
+      font-size: 28px;
+    }
+    .slide .flow-label {
+      font-size: clamp(20px, 1.85vw, 25px);
+      font-weight: 900;
+    }
+    .slide .flow-desc {
+      font-size: clamp(17px, 1.6vw, 21px);
+      line-height: 1.45;
+      font-weight: 600;
+    }
+
+    /* 실습 단계별 큰 카드 (4페이지, 5페이지) */
+    .practice-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+      width: 100%;
+    }
+    .practice-row-card {
+      background: #ffffff;
+      border: 2px solid var(--line);
+      border-radius: 18px;
+      padding: 26px 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      text-align: left;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.04);
+    }
+    .practice-row-card.highlight {
+      border-color: var(--accent);
+      background: #fffaf8;
+    }
+    .practice-row-card.dark {
+      background: #141414;
+      color: #ffffff;
+      border-color: #141414;
+    }
+    .practice-sample-line {
+      font-size: clamp(24px, 2.5vw, 34px);
+      font-weight: 900;
+      line-height: 1.42;
+      letter-spacing: -0.02em;
+      word-break: keep-all;
+    }
+    .practice-guide-line {
+      font-size: clamp(19px, 1.9vw, 25px);
+      font-weight: 700;
+      line-height: 1.5;
+      color: var(--accent);
+      word-break: keep-all;
+    }
+    .practice-row-card.dark .practice-guide-line {
+      color: #fde047;
+    }
+    .practice-sub-line {
+      font-size: clamp(18px, 1.75vw, 23px);
+      font-weight: 600;
+      line-height: 1.5;
+      color: var(--ink-sub);
+      word-break: keep-all;
+    }
+    .practice-row-card.dark .practice-sub-line {
+      color: #e5e5e5;
+    }
+
+    /* 6페이지 폴더 생성·삭제 */
+    .folder-stage-grid {
+      display: grid;
+      grid-template-columns: 0.95fr 1.05fr;
+      gap: 28px;
+      align-items: center;
+      width: 100%;
+    }
+    .folder-visual-card {
+      background: #ffffff;
+      border: 2px solid var(--ink);
+      border-radius: 20px;
+      padding: 32px 24px;
+      min-height: 340px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.05);
+    }
+    .folder-visual-label {
+      font-size: clamp(21px, 2vw, 27px);
+      font-weight: 900;
+      color: var(--ink);
+    }
+    .folder-steps-box {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      text-align: left;
+    }
+    .folder-step-item {
+      background: #ffffff;
+      border: 1.5px solid var(--line);
+      border-radius: 16px;
+      padding: 20px 24px;
+      font-size: clamp(19px, 1.85vw, 24px);
+      font-weight: 700;
+      line-height: 1.5;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.03);
+      word-break: keep-all;
+    }
+
+    /* 7페이지 AirDrop 독립 페이지 */
+    .airdrop-hero-card {
+      background: #ffffff;
+      border: 2px solid var(--ink);
+      border-radius: 20px;
+      padding: 32px 36px;
+      width: 100%;
+      text-align: left;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.06);
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .airdrop-main-title {
+      font-size: clamp(25px, 2.5vw, 35px);
+      font-weight: 900;
+      color: var(--ink);
+      line-height: 1.35;
+    }
+    .airdrop-step-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+    .airdrop-step-box {
+      background: #f7f6f2;
+      border: 1.5px solid var(--line);
+      border-radius: 16px;
+      padding: 20px 24px;
+      font-size: clamp(19px, 1.85vw, 24px);
+      font-weight: 700;
+      line-height: 1.5;
+      word-break: keep-all;
+    }
+
+    /* 8페이지 큰 그림 슬라이드 */
+    .big-illustration-stage {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+    .big-illustration-slot {
+      width: 100%;
+      min-height: 460px;
+      aspect-ratio: 16 / 9;
+      border-radius: 20px;
+      padding: 18px;
+    }
+
+    /* 9페이지 다음 수업 딜레마 예고 */
+    .next-dilemma-card {
+      background: #ffffff;
+      border: 2px solid var(--ink);
+      border-radius: 22px;
+      padding: 36px 38px;
+      width: 100%;
+      text-align: left;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.06);
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .next-dilemma-badge {
+      display: inline-block;
+      width: fit-content;
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 16px;
+      font-weight: 900;
+      padding: 6px 14px;
+      border-radius: 999px;
+      letter-spacing: 0.04em;
+    }
+    .next-dilemma-title {
+      font-size: clamp(26px, 2.7vw, 38px);
+      font-weight: 900;
+      line-height: 1.35;
+      color: var(--ink);
+    }
+    .next-dilemma-body {
+      font-size: clamp(20px, 1.95vw, 26px);
+      font-weight: 600;
+      line-height: 1.58;
+      color: var(--ink-sub);
+      word-break: keep-all;
+    }
+
+    .key-pill {
+      display: inline-block;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: clamp(16px, 1.55vw, 21px);
+      font-weight: 800;
+      background: #f7f6f2;
+      border: 2px solid var(--ink);
+      border-radius: 9px;
+      padding: 3px 11px;
+      color: var(--ink);
+      vertical-align: baseline;
+    }
+
+    @media (max-width: 860px) {
+      .role-big-grid,
+      .folder-stage-grid,
+      .airdrop-step-list {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body data-filename="mac_ai_wee1_1.html" data-home="./mac_ai.html" data-deck-title="Mac 조작 기초 1차시 슬라이드 목록">
+  <main class="deck-stage">
+
+    <!-- 1페이지: 표지 -->
+    <section class="slide active" data-title="1 · 표지 · Mac 조작 기초와 첫 메모">
+      <div class="slide-kicker-cover anim-node editable-text">함쌤의 정보 LAB · 1차시 수업 (45분)</div>
+      <div class="cover-grid">
+        <div>
+          <h1 class="cover-title anim-node editable-text">
+            Mac 조작 기초와<br /><span class="hl">선생님께 전하는 첫 메모</span>
+          </h1>
+          <p class="cover-sub anim-node editable-text">
+            1년 동안 이어갈 수업의 첫 시간입니다.<br />
+            메모 앱에 문장을 쌓아 완성한 뒤<br />
+            AirDrop으로 선생님께 보내고 함께 읽어봅시다.
+          </p>
+        </div>
+        <div class="cover-visual-col anim-node">
+          <div class="oled-box">
+            <div class="oled-sub editable-text">1차시 목표</div>
+            <div class="oled-name editable-text">메모 완성 → AirDrop 전송</div>
+          </div>
+          <div class="accent-caption editable-text">2인 1조 역할 교대 · 공용 맥북 정리</div>
+        </div>
+      </div>
+      <div class="slide-bottom-bar">
+        <span class="editable-text">함쌤의 정보 LAB · 1차시 Mac 조작 기초</span>
+        <div class="mini-dots" data-dots></div>
+      </div>
+    </section>
+
+    <!-- 2페이지: 2인 1조 역할 교대 -->
+    <section class="slide" data-title="2 · 운영 규칙 · 2인 1조 역할 교대">
+      <div class="slide-top-title anim-node editable-text">함께 익히는 <span class="hl">2인 1조 역할 교대</span></div>
+      <div class="content-center">
+        <p class="center-subtitle anim-node editable-text">
+          공용 맥북 1대를 짝꿍과 함께 씁니다. 단계가 바뀔 때마다 시전자와 가이드가 역할을 교대하세요.
+        </p>
+        <div class="role-big-grid anim-node">
+          <div class="role-big-card">
+            <div class="role-big-icon editable-text">⌨️</div>
+            <div class="role-big-title editable-text">조작 담당 (시전자)</div>
+            <p class="role-big-desc editable-text">
+              직접 키보드와 트랙패드를 조작하며 한/영 전환, 단축키, 폴더 생성·삭제, AirDrop 전송을 실습합니다.
+            </p>
+          </div>
+          <div class="role-big-card dark">
+            <div class="role-big-icon editable-text">🗣️</div>
+            <div class="role-big-title editable-text">안내 담당 (가이드)</div>
+            <p class="role-big-desc editable-text">
+              단축키와 순서를 말로 안내하고 화면을 함께 확인합니다. 짝꿍 키보드에 직접 손대지 않고 말로 돕습니다.
+            </p>
+          </div>
+        </div>
+      </div>
+      <div class="slide-bottom-bar">
+        <span class="editable-text">함쌤의 정보 LAB · 1차시 Mac 조작 기초</span>
+        <div class="mini-dots" data-dots></div>
+      </div>
+    </section>
+
+    <!-- 3페이지: 5페이지 구성 전체 흐름 -->
+    <section class="slide" data-title="3 · 수업 흐름 · 5단계 실습">
+      <div class="slide-top-title anim-node editable-text">오늘의 <span class="hl">5단계 실습 흐름</span></div>
+      <div class="content-center">
+        <p class="center-subtitle anim-node editable-text">
+          메모 앱에 문장을 차례로 쌓으며 조작법을 익히고, 폴더 실습과 AirDrop 전송으로 이어집니다.
+        </p>
+        <div class="circle-flow anim-node">
+          <div class="flow-node">
+            <div class="flow-circle editable-text">1</div>
+            <div class="flow-label editable-text">첫 문장 입력</div>
+            <p class="flow-desc editable-text">타자로 한글 인사 작성</p>
+          </div>
+          <div class="flow-node">
+            <div class="flow-circle editable-text">2</div>
+            <div class="flow-label editable-text">영문 문장 추가</div>
+            <p class="flow-desc editable-text">한/영키(Caps Lock) 전환</p>
+          </div>
+          <div class="flow-node">
+            <div class="flow-circle editable-text">3</div>
+            <div class="flow-label editable-text">문장 복제·복구</div>
+            <p class="flow-desc editable-text">⌘+C · ⌘+V · ⌘+Z 활용</p>
+          </div>
+          <div class="flow-node">
+            <div class="flow-circle editable-text">4</div>
+            <div class="flow-label editable-text">폴더 생성·삭제</div>
+            <p class="flow-desc editable-text">두 손가락 탭 · ⌘+Delete</p>
+          </div>
+          <div class="flow-node">
+            <div class="flow-circle editable-text">5</div>
+            <div class="flow-label editable-text">AirDrop 전송</div>
+            <p class="flow-desc editable-text">메모 전송 후 함께 읽기</p>
+          </div>
+        </div>
+      </div>
+      <div class="slide-bottom-bar">
+        <span class="editable-text">함쌤의 정보 LAB · 1차시 Mac 조작 기초</span>
+        <div class="mini-dots" data-dots></div>
+      </div>
+    </section>
+
+    <!-- 4페이지: 첫 문장 타자 + 영문 문장 한/영 전환 -->
+    <section class="slide" data-title="4 · 문장 입력과 한/영 전환">
+      <div class="slide-top-title anim-node editable-text">실습 · <span class="hl">한글 입력과 한/영 전환</span></div>
+      <div class="content-center">
+        <div class="practice-stack anim-node">
+          <div class="practice-row-card">
+            <div class="practice-sample-line editable-text">안녕하세요 선생님, 잘생긴 민준이에요.</div>
+            <div class="practice-guide-line editable-text">👉 이 부분은 타자로 작성합니다. (예쁜 ○○○ 등으로 본인에 맞게 입력)</div>
+          </div>
+          <div class="practice-row-card highlight">
+            <div class="practice-sample-line editable-text">Nice to meet you! I am excited for this class.</div>
+            <div class="practice-guide-line editable-text">👉 한/영키 (<span class="key-pill">Caps Lock</span>)를 눌러 바꿔서 작성하세요.</div>
+          </div>
+        </div>
+      </div>
+      <div class="slide-bottom-bar">
+        <span class="editable-text">함쌤의 정보 LAB · 1차시 Mac 조작 기초</span>
+        <div class="mini-dots" data-dots></div>
+      </div>
+    </section>
+
+    <!-- 5페이지: 문장 복제·삭제·되돌리기 -->
+    <section class="slide" data-title="5 · 문장 복제와 되돌리기">
+      <div class="slide-top-title anim-node editable-text">실습 · <span class="hl">문장 복제와 되돌리기</span></div>
+      <div class="content-center">
+        <div class="practice-stack anim-node">
+          <div class="practice-row-card">
+            <div class="practice-sample-line editable-text">이번 수업 진짜 기대돼요!</div>
+            <div class="practice-guide-line editable-text">👉 <span class="key-pill">Command (⌘) + C</span>로 복사한 뒤 <span class="key-pill">Command (⌘) + V</span>를 눌러 붙여넣어 보세요.</div>
+          </div>
+          <div class="practice-row-card dark">
+            <div class="practice-sample-line editable-text">이번 수업 진짜 기대돼요! (지웠다가 되살리기)</div>
+            <div class="practice-guide-line editable-text">👉 한 줄을 지운 뒤 <span class="key-pill">Command (⌘) + Z</span>를 눌러 되돌려 보세요.</div>
+            <p class="practice-sub-line editable-text">이어서 메모 앱에 선생님께 하고 싶은 말 본문을 자유롭게 적어 봅시다.</p>
+          </div>
+        </div>
+      </div>
+      <div class="slide-bottom-bar">
+        <span class="editable-text">함쌤의 정보 LAB · 1차시 Mac 조작 기초</span>
+        <div class="mini-dots" data-dots></div>
+      </div>
+    </section>
+
+    <!-- 6페이지: 폴더 생성 및 삭제 (폴더 이미지 포함) -->
+    <section class="slide" data-title="6 · 폴더 생성과 삭제">
+      <div class="slide-top-title anim-node editable-text">실습 · <span class="hl">폴더 생성과 삭제</span></div>
+      <div class="content-center">
+        <div class="folder-stage-grid anim-node">
+          <div class="folder-visual-card">
+            <svg width="164" height="128" viewBox="0 0 164 128" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Mac 폴더 아이콘">
+              <path d="M12 28C12 22.4772 16.4772 18 22 18H58L70 30H142C147.523 30 152 34.4772 152 40V104C152 109.523 147.523 114 142 114H22C16.4772 114 12 109.523 12 104V28Z" fill="#60A5FA" stroke="#141414" stroke-width="4" stroke-linejoin="round"/>
+              <path d="M12 44H152V104C152 109.523 147.523 114 142 114H22C16.4772 114 12 109.523 12 104V44Z" fill="#93C5FD" stroke="#141414" stroke-width="4" stroke-linejoin="round"/>
+            </svg>
+            <div class="folder-visual-label editable-text">연습용 폴더</div>
+          </div>
+          <div class="folder-steps-box">
+            <div class="folder-step-item editable-text">
+              1. 트랙패드를 <strong>두 손가락으로 탭</strong>해 메뉴를 열고 <strong>새로운 폴더</strong>를 만드세요.
+            </div>
+            <div class="folder-step-item editable-text">
+              2. 만든 폴더를 선택한 뒤 <span class="key-pill">Command (⌘) + Delete</span>를 눌러 삭제하세요.
+            </div>
+            <div class="folder-step-item editable-text">
+              3. 다음 시간 친구들을 위해 공용 화면과 파일도 깔끔하게 정리합니다.
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="slide-bottom-bar">
+        <span class="editable-text">함쌤의 정보 LAB · 1차시 Mac 조작 기초</span>
+        <div class="mini-dots" data-dots></div>
+      </div>
+    </section>
+
+    <!-- 7페이지: AirDrop 전송 독립 페이지 -->
+    <section class="slide" data-title="7 · AirDrop 전송">
+      <div class="slide-top-title anim-node editable-text">AirDrop으로 <span class="hl">선생님께 메모 전송</span></div>
+      <div class="content-center">
+        <div class="airdrop-hero-card anim-node">
+          <div class="airdrop-main-title editable-text">
+            메모 앱에 완성한 ‘선생님께 하고 싶은 말’을 AirDrop으로 보내고 함께 읽습니다.
+          </div>
+          <div class="airdrop-step-list">
+            <div class="airdrop-step-box editable-text">
+              ① 메모에서 <strong>공유</strong> 버튼(또는 두 손가락 탭 메뉴)을 눌러 <strong>AirDrop</strong>을 선택하세요.
+            </div>
+            <div class="airdrop-step-box editable-text">
+              ② 주변 기기 목록에서 <strong>선생님 기기</strong>를 눌러 전송하고, 함께 읽을 메모를 확인해 봅시다.
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="slide-bottom-bar">
+        <span class="editable-text">함쌤의 정보 LAB · 1차시 Mac 조작 기초</span>
+        <div class="mini-dots" data-dots></div>
+      </div>
+    </section>
+
+    <!-- 8페이지: 큰 그림 슬라이드 -->
+    <section class="slide" data-title="8 · 수업 장면 큰 그림">
+      <div class="slide-top-title anim-node editable-text">함께 만드는 <span class="hl">첫 수업 장면</span></div>
+      <div class="content-center big-illustration-stage">
+        <div class="img-slot big-illustration-slot anim-node" data-img-slot="first-class-big-art">
+          <svg viewBox="0 0 960 540" fill="none" xmlns="http://www.w3.org/2000/svg" style="width:100%; height:100%; border-radius:14px; background:#ffffff; border:1.5px solid #dfddd7;">
+            <rect x="70" y="64" width="380" height="390" rx="22" fill="#f7f6f2" stroke="#141414" stroke-width="3"/>
+            <rect x="104" y="102" width="312" height="54" rx="12" fill="#ffffff" stroke="#141414" stroke-width="2.5"/>
+            <text x="124" y="136" fill="#141414" font-family="Noto Sans KR, sans-serif" font-size="22" font-weight="800">📝 선생님께 하고 싶은 말</text>
+            <line x1="112" y1="196" x2="380" y2="196" stroke="#141414" stroke-width="4" stroke-linecap="round"/>
+            <line x1="112" y1="238" x2="350" y2="238" stroke="#c84b31" stroke-width="4" stroke-linecap="round"/>
+            <line x1="112" y1="280" x2="395" y2="280" stroke="#141414" stroke-width="4" stroke-linecap="round"/>
+            <line x1="112" y1="322" x2="310" y2="322" stroke="#141414" stroke-width="4" stroke-linecap="round"/>
+            <rect x="112" y="362" width="160" height="54" rx="14" fill="#c84b31"/>
+            <text x="192" y="396" text-anchor="middle" fill="#ffffff" font-family="Noto Sans KR, sans-serif" font-size="22" font-weight="800">AirDrop 전송</text>
+
+            <path d="M475 268 C515 220, 555 220, 595 268" stroke="#c84b31" stroke-width="5" stroke-linecap="round" fill="none"/>
+            <path d="M465 250 C520 185, 550 185, 605 250" stroke="#141414" stroke-width="4" stroke-linecap="round" stroke-dasharray="8 8" fill="none"/>
+            <polygon points="598,256 582,256 593,273" fill="#c84b31"/>
+
+            <rect x="625" y="110" width="265" height="300" rx="22" fill="#141414"/>
+            <rect x="652" y="142" width="211" height="195" rx="14" fill="#f7f6f2"/>
+            <text x="757" y="218" text-anchor="middle" fill="#141414" font-family="Noto Sans KR, sans-serif" font-size="24" font-weight="900">선생님 화면</text>
+            <text x="757" y="256" text-anchor="middle" fill="#c84b31" font-family="Noto Sans KR, sans-serif" font-size="20" font-weight="800">메모 도착 &amp; 함께 읽기</text>
+            <text x="757" y="294" text-anchor="middle" fill="#555555" font-family="Noto Sans KR, sans-serif" font-size="18" font-weight="700">1년 수업의 첫 이야기</text>
+            <circle cx="757" cy="374" r="14" fill="#333333"/>
+          </svg>
+          <div class="edit-overlay">
+            <span>📷 큰 그림 교체</span>
+            <span style="font-size:12px; font-weight:500;">클릭 후 Ctrl+V 붙여넣기 또는 파일 드래그</span>
+          </div>
+        </div>
+      </div>
+      <div class="slide-bottom-bar">
+        <span class="editable-text">함쌤의 정보 LAB · 1차시 Mac 조작 기초</span>
+        <div class="mini-dots" data-dots></div>
+      </div>
+    </section>
+
+    <!-- 9페이지: 다음 수업 딜레마 예고 -->
+    <section class="slide" data-title="9 · 다음 수업 예고 · 딜레마 수업">
+      <div class="slide-top-title anim-node editable-text">다음 수업 예고 · <span class="hl">딜레마 수업</span></div>
+      <div class="content-center">
+        <div class="next-dilemma-card anim-node">
+          <div class="next-dilemma-badge editable-text">NEXT LESSON</div>
+          <div class="next-dilemma-title editable-text">피할 수 없는 선택 앞에서는 어떤 기준이 필요할까?</div>
+          <p class="next-dilemma-body editable-text">
+            오늘 익힌 Mac 조작과 메모·정리 습관을 바탕으로, 다음 시간에는 정답이 하나로 정해지지 않는 <strong>딜레마 상황</strong>을 함께 살펴보며 판단 기준과 입장을 고민해 봅니다.
+          </p>
+        </div>
+      </div>
+      <div class="slide-bottom-bar">
+        <span class="editable-text">함쌤의 정보 LAB · 1차시 Mac 조작 기초</span>
+        <div class="mini-dots" data-dots></div>
+      </div>
+    </section>
+
+  </main>
+  <script src="./deck-editor.js"></script>
+</body>
+</html>
